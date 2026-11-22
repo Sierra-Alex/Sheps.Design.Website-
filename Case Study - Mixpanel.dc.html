@@ -118,8 +118,20 @@ a:focus-visible,button:focus-visible{outline:2px solid #FDBB6F;outline-offset:2p
   <div aria-hidden="true" style="width:100%;height:40px;background:url('assets/patterns/plus-cream.svg') 0 0 / 8px 10px repeat;"></div>
 
   <main style="display:flex;flex-wrap:wrap;gap:40px;align-items:flex-start;justify-content:center;width:100%;padding:40px 0;">
+    <nav aria-label="Contents" style="position:sticky;top:min(84px, calc((100vw - 807px) * 999));flex:0 0 auto;width:max-content;min-width:204px;display:flex;flex-direction:column;gap:8px;max-width:100%;padding:8px 16px 8px 8px;border:1px solid #E1DDDC;border-radius:8px;background:#F2ECE8B3;backdrop-filter:blur(8px);">
+      <p style="margin:0;color:#6F6F6F;font-size:14px;line-height:140%;letter-spacing:0.02em;">Contents</p>
+      <ul role="list" style="display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none;">
+        <sc-for list="{{ menu }}" as="m" hint-placeholder-count="8">
+          <li>
+            <a href="{{ m.href }}" onClick="{{ m.go }}" aria-current="{{ m.current }}" style="display:inline-flex;align-items:center;gap:8px;color:{{ m.color }};text-decoration:none;font-size:14px;font-weight:{{ m.weight }};line-height:130%;letter-spacing:0.02em;" style-hover="color:#131313;">
+              <span>{{ m.label }}</span>
+            </a>
+          </li>
+        </sc-for>
+      </ul>
+    </nav>
 
-    <article style="flex:1 1 100%;width:100%;display:flex;flex-direction:column;gap:40px;min-width:0;">
+    <article style="flex:1 1 calc((808px - 100vw) * 999);display:flex;flex-direction:column;gap:40px;min-width:0;">
       <img loading="lazy" decoding="async" src="assets/case-study/mixpanel-hero.webp?v=2" alt="Mixpanel wordmark on a soft purple and pink gradient" width="2126" height="1196" style="display:block;width:100%;height:auto;aspect-ratio:2126 / 1196;object-fit:cover;border-radius:8px;background:linear-gradient(180deg, #F5F2FF 0%, #E0D9FF 100%);"></img>
       <section id="problem" data-screen-label="The problem" style="display:flex;flex-direction:column;gap:16px;width:fit-content;max-width:100%;align-self:flex-start;box-sizing:border-box;padding:clamp(12px, calc((100vw - 807px) * 999), 24px);border:1px solid #E1DDDC;border-radius:8px;background:#F2ECE8B3;">
         <div style="display:flex;align-items:center;gap:8px;font-size:14px;line-height:130%;letter-spacing:0.02em;">
