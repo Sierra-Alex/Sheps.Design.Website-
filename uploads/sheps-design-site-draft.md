@@ -400,6 +400,14 @@ Headline: *The real win: production without losing quality*
 **Tooling & skills — A system AI tools can read**
 > I built a suite of AI tooling and resources so the team could put the system to work from day one. The agentic design system acts as the source of truth, letting the team capture the productivity gains of AI while producing work that is on brand and ready to ship. To get them started, I built a set of skills, including a landing page builder with an integrated image library, so marketing and design can ship pages independently, consistently and on brand. I also created an ABM tool that tailors those pages to key prospect accounts, drawing on discovery call transcripts and pairing custom branding with Mixpanel's foundational brand to create a personalized experience for each prospect.
 
+> About link under the landing page builder demo (pop-up, "About the landing page builder"):
+> A Claude skill that builds on-brand Mixpanel landing pages from a short brief, straight from the Heliograph design system.
+> It assembles pages from the system's sections and tokens, and pulls images from an integrated brand library, so pages come out ready to ship.
+
+> About link under the ABM page builder demo (pop-up, "About the ABM page builder"):
+> A Claude skill that tailors landing pages to key prospect accounts.
+> It reads the discovery call transcripts, then pairs the prospect's branding with Mixpanel's foundational brand for a personalized page per account.
+
 
 **The result**
 > Mixpanel now has a strong foundation to build AI tooling on, and the team is putting the full power of AI production to work. Teams create high-quality, on-brand content independently, at a pace that simply wasn't possible before.

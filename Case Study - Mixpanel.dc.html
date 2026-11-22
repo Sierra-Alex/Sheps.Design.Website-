@@ -31,6 +31,12 @@
 <title>Mixpanel · Case study · Sheps.Design</title>
 <link rel="preload" href="src/assets/fonts/Inter-Variable.woff2" as="font" type="font/woff2" crossorigin="anonymous">
 <style>
+/* hero: keep the flat screenshot hidden until the layered build takes over (its plate then fades in) */
+img[src*="mixpanel-hero.webp"]{opacity:0;}
+img[src*="mixpanel-product.png"],img[src*="mixpanel-web.png"],img[src*="mixpanel-mobile.png"],img[src*="mixpanel-experiment.png"]{visibility:hidden;}
+@font-face{font-family:'Garnett';font-style:normal;font-weight:300;font-display:swap;src:url('src/assets/fonts/Garnett-Light.woff2') format('woff2');}
+@font-face{font-family:'Garnett';font-style:normal;font-weight:400;font-display:swap;src:url('src/assets/fonts/Garnett-Regular.woff2') format('woff2');}
+@font-face{font-family:'Garnett';font-style:normal;font-weight:500;font-display:swap;src:url('src/assets/fonts/Garnett-Medium.woff2') format('woff2');}
 @font-face{font-family:'Inter';font-style:normal;font-weight:100 900;font-display:swap;src:url('src/assets/fonts/Inter-Variable.woff2') format('woff2');}
 @font-face{font-family:'Space Grotesk';font-style:normal;font-weight:500;font-display:swap;src:url('src/assets/fonts/SpaceGrotesk-Medium.woff2') format('woff2');}
 html{font-optical-sizing:none;font-synthesis:none;}
@@ -52,6 +58,7 @@ a:focus-visible,button:focus-visible{outline:2px solid #FDBB6F;outline-offset:2p
 <script src="./analytics.js"></script>
 <script src="./copy-email.js"></script>
 <script src="./about-popup.js"></script>
+<script src="./sheps-about.js"></script>
 </helmet>
 
 <div style="max-width:1520px;margin:0 auto;padding:8px clamp(clamp(8px, calc((100vw - 807px) * 999), 24px), calc((100vw - 1439px) * 999), 40px);display:flex;flex-direction:column;align-items:center;">
@@ -111,22 +118,10 @@ a:focus-visible,button:focus-visible{outline:2px solid #FDBB6F;outline-offset:2p
   <div aria-hidden="true" style="width:100%;height:40px;background:url('assets/patterns/plus-cream.svg') 0 0 / 8px 10px repeat;"></div>
 
   <main style="display:flex;flex-wrap:wrap;gap:40px;align-items:flex-start;justify-content:center;width:100%;padding:40px 0;">
-    <nav aria-label="Contents" style="position:sticky;top:min(84px, calc((100vw - 807px) * 999));flex:0 0 auto;width:max-content;min-width:204px;display:flex;flex-direction:column;gap:8px;max-width:100%;padding:8px 16px 8px 8px;border:1px solid #E1DDDC;border-radius:8px;background:#F2ECE8B3;backdrop-filter:blur(8px);">
-      <p style="margin:0;color:#6F6F6F;font-size:14px;line-height:140%;letter-spacing:0.02em;">Contents</p>
-      <ul role="list" style="display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none;">
-        <sc-for list="{{ menu }}" as="m" hint-placeholder-count="8">
-          <li>
-            <a href="{{ m.href }}" onClick="{{ m.go }}" aria-current="{{ m.current }}" style="display:inline-flex;align-items:center;gap:8px;color:{{ m.color }};text-decoration:none;font-size:14px;font-weight:{{ m.weight }};line-height:130%;letter-spacing:0.02em;" style-hover="color:#131313;">
-              <span>{{ m.label }}</span>
-            </a>
-          </li>
-        </sc-for>
-      </ul>
-    </nav>
 
-    <article style="flex:1 1 calc((808px - 100vw) * 999);display:flex;flex-direction:column;gap:40px;min-width:0;">
+    <article style="flex:1 1 100%;width:100%;display:flex;flex-direction:column;gap:40px;min-width:0;">
       <img loading="lazy" decoding="async" src="assets/case-study/mixpanel-hero.webp?v=2" alt="Mixpanel wordmark on a soft purple and pink gradient" width="2126" height="1196" style="display:block;width:100%;height:auto;aspect-ratio:2126 / 1196;object-fit:cover;border-radius:8px;background:linear-gradient(180deg, #F5F2FF 0%, #E0D9FF 100%);"></img>
-      <section id="problem" data-screen-label="The problem" style="display:flex;flex-direction:column;gap:16px;width:100%;padding:24px;border:1px solid #E1DDDC;border-radius:8px;background:#F2ECE8B3;">
+      <section id="problem" data-screen-label="The problem" style="display:flex;flex-direction:column;gap:16px;width:fit-content;max-width:100%;align-self:flex-start;box-sizing:border-box;padding:clamp(12px, calc((100vw - 807px) * 999), 24px);border:1px solid #E1DDDC;border-radius:8px;background:#F2ECE8B3;">
         <div style="display:flex;align-items:center;gap:8px;font-size:14px;line-height:130%;letter-spacing:0.02em;">
           <h2 style="margin:0;color:#131313;font:inherit;font-weight:600;">The problem</h2>
           <span aria-hidden="true" style="width:1px;height:11px;background:#E1DDDC;"></span>
@@ -158,6 +153,9 @@ a:focus-visible,button:focus-visible{outline:2px solid #FDBB6F;outline-offset:2p
                       <figure style="display:flex;flex-direction:column;gap:8px;height:{{ t.height }};aspect-ratio:{{ t.ratio }};flex:{{ t.grow }};min-height:{{ t.minH }};margin:0;padding:{{ t.pad }};border-radius:8px;background:{{ t.bg }};overflow:hidden;">
                         <sc-if value="{{ t.vid }}" hint-placeholder-val="{{ false }}">
                           <video src="{{ t.vid }}" muted="{{ true }}" loop="{{ true }}" playsInline="{{ true }}" aria-label="{{ t.alt }}" style="display:block;flex:none;width:100%;height:auto;"></video>
+                        </sc-if>
+                        <sc-if value="{{ t.walk }}" hint-placeholder-val="{{ false }}">
+                          <div data-mp-walk="" role="img" aria-label="{{ t.alt }}" style="display:block;flex:none;width:100%;aspect-ratio:2126 / 1300;"></div>
                         </sc-if>
                         <sc-if value="{{ t.art }}" hint-placeholder-val="{{ false }}">
                           <div style="flex:1 1 0;min-height:0;display:flex;align-items:center;justify-content:center;">
@@ -218,6 +216,9 @@ a:focus-visible,button:focus-visible{outline:2px solid #FDBB6F;outline-offset:2p
                           </div>
                         </sc-if>
                       </figure>
+                      <sc-if value="{{ t.about }}" hint-placeholder-val="{{ false }}">
+                        <div style="display:flex;margin-top:-4px;"><button type="button" data-mp-about="{{ t.about }}" style="font-size:12px;">About</button></div>
+                      </sc-if>
                     </sc-for>
                   </div>
                 </sc-for>
@@ -230,7 +231,7 @@ a:focus-visible,button:focus-visible{outline:2px solid #FDBB6F;outline-offset:2p
       <div aria-hidden="true" style="height:40px;background:url('assets/patterns/plus-cream.svg') 0 0 / 8px 10px repeat;"></div>
 
       <section id="result" data-screen-label="The result" style="display:flex;flex-direction:column;gap:16px;">
-        <div style="display:flex;flex-direction:column;gap:16px;width:100%;padding:24px;border:1px solid #E1DDDC;border-radius:8px;background:#F2ECE8B3;">
+        <div style="display:flex;flex-direction:column;gap:16px;width:100%;padding:clamp(12px, calc((100vw - 807px) * 999), 24px);border:1px solid #E1DDDC;border-radius:8px;background:#F2ECE8B3;">
           <div style="display:flex;align-items:center;gap:8px;font-size:14px;line-height:130%;letter-spacing:0.02em;">
             <h2 style="margin:0;color:#131313;font:inherit;font-weight:600;">The result</h2>
             <span aria-hidden="true" style="width:1px;height:11px;background:#E1DDDC;"></span>
@@ -287,6 +288,605 @@ class Component extends DCLogic {
     this.vidMO = new MutationObserver(scan); this.vidMO.observe(document.body, { childList: true, subtree: true });
   }
   componentDidMount() {
+    // Mixpanel homepage shot: the headline and the product dashboard are separate layers over a clean
+    // plate, and fade up into place (headline first) when the image scrolls into view
+    // The hero works the same way: the wordmark rises in over the gradient
+    const LAYERED = [
+      // homepage (copy left-aligned to the dashboard, headline and subhead on one line each): nav, headline, subhead, each button, then the live agent chat panel (mp-agent-panel.js) rises in and starts playing
+      { match: 'mixpanel-home.webp', plate: 'mixpanel-home-plate-v4.webp', H: 1616, split: true, riseIn: true, logosOff: {   /* second frame (logo band, H2, sticky features) deleted at Alex's request 2026-11-22; rename back to `logos` to restore */  after: 5200, band: 0, again: 7000, page: { h: 6986, introH: 0,   /* logo bar (band: 190) and the 'One platform for every product question' H2 section (introH: 415, intro: {…}) deleted at Alex's request, 2026-11-22 */ feature: { stepH: 1150, tail: 1150, steps: [
+          { icon: 'ai', tag: 'Mixpanel AI', title: 'From data to decision<br>at the speed of AI', sub: 'Agents monitor your product continuously, surface insights before you think to ask, and tell your team exactly what to do next.', button: 'Explore Mixpanel AI', card: ['AI Data Governance', 'Make decisions confidently. Context Engine and Verified Mode ensure all your insights are accurate.'] },
+          { icon: 'bars', tag: 'Analytics', c: ['#EFEDFF', '#B4A6F5', '#2A1C6E'], title: 'Self-serve insights<br>for every team', sub: 'Discover critical drop-off points and calibrate user journeys to optimize every touchpoint for maximum engagement, retention, and growth.', button: 'Explore Analytics', card: ['Agent Intelligence', 'Measure whether your agents are working, how they impact customer behavior, and take action to make every experience better.'] },
+          { icon: 'replay', tag: 'Session Replay', c: ['#EAF3FB', '#A3CBEA', '#1D4560'], title: 'Uncover what the<br>data can’t show', sub: 'Use AI to spot trends across hundreds of replays and heatmaps, then zoom in yourself to get to the “why” behind every change.', button: 'Explore Session Replay', card: ['Magic Playlists', 'Save playlists of replays based on events or properties, and quickly review with AI summaries, making it easy to revisit groups of replays that matter to you over time.'] },
+          { icon: 'flask', tag: 'Experiments', c: ['#E8F3EC', '#A6D1B5', '#1F4D33'], title: 'Validate and ship<br>with confidence', sub: 'Close the gap between shipping fast and shipping right by designing, running, and analyzing tests and rollouts in the same place you do all your analytics.', button: 'Explore Experiments', card: ['Experiments Agent', 'Let AI set up your experiment for statistically valid results, then interpret and ship without touching a button.'] },
+          { icon: 'tree', tag: 'Metric Trees', c: ['#FCEEE9', '#F0A68F', '#6B2A1F'], title: 'Model your growth<br>metric by metric', sub: 'Connect your product data to your company strategy in one interactive view, so teams can align faster, act with confidence, and stay accountable to what moves the business forward.', button: 'Explore Metric Trees', card: ['AI Metric Trees', 'Turn a blank canvas into a working foundation for modeling your growth instantly.'] } ] }, sections: [] } }, rise: 56, dur: 1.2, blur: 8, panel: [124, 522, 1880, 940], layers: [
+        ['mp-home-nav.webp', 100, 66, 1926, 72, 0], ['mp-home-l1.webp', 123, 262, 796, 82, 160], ['mp-home-l2.webp', 929, 262, 675, 82, 300],
+        ['mp-home-s1.webp', 123, 350, 659, 37, 460], ['mp-home-s2.webp', 787, 351, 667, 37, 560], ['mp-home-btn1.webp', 110, 404, 230, 63, 680], ['mp-home-btn2.webp', 340, 404, 265, 63, 780],
+      ] },
+      // pricing page: the gradient reveals from the bottom, then the nav, headline, trusted row and the three cards land.
+      // Free and Enterprise use the secondary (light) button, as on the other heroes; the cards carry their own shadows.
+      { match: 'mixpanel-pricing.webp', plate: 'mp-price-plate.webp', H: 1292, riseIn: true, rise: 36, dur: 1.1, blur: 0, layers: [
+        ['mp-price-nav.webp', 60, 62, 2010, 78, 300], ['mp-price-h1.webp', 652.5, 302.7, 810.2, 78.7, 520] /* same size as the homepage H1 */, ['mp-price-trust.webp', 830, 412, 470, 66, 700],
+        ['mp-price-card0.webp', 241, 583, 609, 693, 900], ['mp-price-card1.webp', 771, 549, 619, 733, 1040], ['mp-price-card2.webp', 1311, 583, 611, 693, 1180],
+      ] },
+      // homepage B (the second panel): centered hero type in live HTML, the dashboard framed inside a rounded gradient card
+      { match: 'mixpanel-home-b.webp', plate: 'mixpanel-home-plate-b2.webp', H: 1814, rise: 40, dur: 1.1, blur: 6, panel: [196, 740, 1734, 900], hero: true, card: [132, 676, 1862, 1079, 34], layers: [['mp-home-nav.webp', 100, 66, 1926, 72, 0]] },
+      // hero: the column background fades in, then its white glow, then the wordmark builds letter by letter, each one flowing in from the left; the gradient behind it keeps moving
+      { match: 'mixpanel-hero.webp', plate: 'mixpanel-hero-plate.webp', startAfter: 1900, plateIn: 300, glowIn: 900, base: 'mixpanel-hero-base.webp', fromX: 48, rise: 10, dur: 1.1, blur: 6, alive: true, layers: [['mp-logo-0-m.webp', 526, 418, 266, 362, 0], ['mp-logo-1-i.webp', 792, 418, 59, 362, 110], ['mp-logo-2-x.webp', 851, 418, 129, 362, 220], ['mp-logo-3-p.webp', 980, 418, 130, 362, 330], ['mp-logo-4-a.webp', 1110, 418, 115, 362, 440], ['mp-logo-5-n.webp', 1225, 418, 133, 362, 550], ['mp-logo-6-e.webp', 1358, 418, 111, 362, 660], ['mp-logo-7-l.webp', 1469, 418, 131, 362, 770]] },
+    ];
+    const mountT = performance.now();
+    if (!document.getElementById('mp-alive-kf')) { const st = document.createElement('style'); st.id = 'mp-alive-kf';
+      st.textContent = '@keyframes mpBreathe{0%,100%{transform:scale(1) translate3d(0,0,0);filter:hue-rotate(0deg) saturate(1)}50%{transform:scale(1.05) translate3d(0,-1%,0);filter:hue-rotate(-10deg) saturate(1.12)}}'
+        + '@keyframes mpGlow{0%,100%{opacity:.45;transform:scale(.92)}50%{opacity:.85;transform:scale(1.08)}}'
+        + '@keyframes mpSweep{0%{background-position:150% 0}100%{background-position:-50% 0}}'
+        + '@media (prefers-reduced-motion: reduce){[data-mp-alive]{animation:none !important}}';
+      document.head.appendChild(st); }
+    const wireHomeLayers = () => LAYERED.forEach((cfg) => document.querySelectorAll('img[src*="' + cfg.match + '"]').forEach((img) => {
+      if (img._hl) return; img._hl = true;
+      const calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const W = 2126, H = cfg.H || 1196;
+      // The box keeps the plate's shape before it loads, so the layers have somewhere to sit; the plate loads eagerly,
+      // and if it ever fails the original flat screenshot comes back
+      const wrap = document.createElement('span'); wrap.style.cssText = 'position:relative;display:block;aspect-ratio:' + W + ' / ' + (cfg.view || H) + ';';
+      img.parentNode.insertBefore(wrap, img); wrap.appendChild(img);
+      const orig = img.getAttribute('src'); img.loading = 'eager'; img.style.height = '100%';
+      img.onerror = () => { img.onerror = null; img.src = orig; };
+      img.src = 'assets/case-study/' + cfg.plate;
+      // riseIn: the background gradient reveals from the bottom up when the frame comes into view (same as the product heroes)
+      const riseAt = (shown, dur) => { if (!cfg.riseIn || calm) return; img.style.transition = dur ? '-webkit-mask-position ' + dur + 's cubic-bezier(0.3, 0, 0.2, 1), mask-position ' + dur + 's cubic-bezier(0.3, 0, 0.2, 1)' : 'none'; const v = shown ? '0 100%' : '0 0'; img.style.webkitMaskPosition = v; img.style.maskPosition = v; };
+      if (cfg.riseIn && !calm) { const m = 'linear-gradient(to top,#000 0%,#000 40%,transparent 60%,transparent 100%)'; img.style.webkitMaskImage = m; img.style.maskImage = m; img.style.webkitMaskSize = '100% 250%'; img.style.maskSize = '100% 250%'; img.style.webkitMaskRepeat = 'no-repeat'; img.style.maskRepeat = 'no-repeat'; riseAt(false, 0); }
+      if (cfg.alive) {
+        wrap.style.overflow = 'hidden'; wrap.style.borderRadius = '8px'; wrap.style.isolation = 'isolate';
+        img.setAttribute('data-mp-alive', ''); img.style.animation = 'mpBreathe 16s ease-in-out infinite'; img.style.willChange = 'transform, filter';
+        const glow = document.createElement('span'); glow.setAttribute('aria-hidden', 'true'); glow.setAttribute('data-mp-alive', '');
+        glow.style.cssText = 'position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 52% 48% at 50% 52%, rgba(255,255,255,1), rgba(255,255,255,0.55) 38%, rgba(255,255,255,0) 74%);animation:mpGlow 9s ease-in-out infinite;';
+        const sweep = document.createElement('span'); sweep.setAttribute('aria-hidden', 'true'); sweep.setAttribute('data-mp-alive', '');
+        sweep.style.cssText = 'position:absolute;inset:0;pointer-events:none;mix-blend-mode:soft-light;background:linear-gradient(100deg, rgba(255,255,255,0) 35%, rgba(255,255,255,0.55) 50%, rgba(255,255,255,0) 65%);background-size:250% 100%;animation:mpSweep 11s linear infinite;';
+        // glow + light sweep sit in their own layer so they can fade in on a delay, just after the background
+        const fx = document.createElement('span'); fx.setAttribute('aria-hidden', 'true'); fx.style.cssText = 'position:absolute;inset:0;pointer-events:none;';
+        // base: the columns-only background shows first; the full plate (with its soft white glow) cross-fades in with the glow layer
+        if (cfg.base) {
+          const lit = document.createElement('img'); lit.src = 'assets/case-study/' + cfg.plate; lit.alt = ''; lit.decoding = 'async'; lit.setAttribute('data-mp-alive', '');
+          lit.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;max-width:none;object-fit:cover;animation:mpBreathe 16s ease-in-out infinite;will-change:transform, filter;';
+          fx.appendChild(lit); img.src = 'assets/case-study/' + cfg.base;
+        }
+        fx.appendChild(glow); fx.appendChild(sweep); wrap.appendChild(fx);
+        if (cfg.glowIn != null && !calm) {
+          fx.style.opacity = '0'; fx.style.transition = 'opacity 1.2s ease';
+          setTimeout(() => { fx.style.opacity = '1'; }, Math.max(0, cfg.glowIn - (performance.now() - mountT)));
+        }
+      }
+      // plateIn: the gradient background fades (and settles) in on its own, just before the wordmark builds
+      if (cfg.plateIn != null && !calm) {
+        wrap.style.opacity = '0'; wrap.style.transform = 'scale(1.03)'; wrap.style.transition = 'opacity 0.98s ease, transform 1.35s cubic-bezier(0.2, 0.7, 0.2, 1)';
+        setTimeout(() => { wrap.style.opacity = '1'; wrap.style.transform = 'none'; }, Math.max(0, cfg.plateIn - (performance.now() - mountT)));
+      }
+      const layers = cfg.layers.map(([src, x, y, w, h, delay]) => {
+        const l = document.createElement('img'); l.src = 'assets/case-study/' + src; l.alt = ''; l.setAttribute('aria-hidden', 'true'); l.decoding = 'async';
+        l.style.cssText = 'position:absolute;display:block;max-width:none;pointer-events:none;left:' + (x / W * 100) + '%;top:' + (y / H * 100) + '%;width:' + (w / W * 100) + '%;height:' + (h / H * 100) + '%;'
+          + (calm ? '' : 'opacity:0;transform:translate(' + (-(cfg.fromX || 0)) + 'px,' + (cfg.rise || 28) + 'px);' + (cfg.blur ? 'filter:blur(' + cfg.blur + 'px);' : '') + 'transition:opacity ' + ((cfg.dur || 1) * 0.9) + 's ease ' + delay + 'ms, transform ' + (cfg.dur || 1) + 's cubic-bezier(0.2, 0.7, 0.2, 1) ' + delay + 'ms' + (cfg.blur ? ', filter ' + (cfg.dur || 1) + 's ease ' + delay + 'ms' : '') + ';will-change:opacity,transform;');
+        wrap.appendChild(l); return l;
+      });
+      // hero (variant B): badge, two-line headline and subhead as live text, centered; then the gradient card the dashboard sits in
+      if (cfg.hero) {
+        wrap.style.containerType = 'inline-size';
+        const u = (v) => (v / W * 100) + 'cqw', pctX = (v) => (v / W * 100) + '%', pctY = (v) => (v / H * 100) + '%';
+        const fadeIn = (el, delay, rise) => { if (calm) return el; el.style.opacity = '0'; el.style.transform = 'translateY(' + (rise == null ? 24 : rise) + 'px)';
+          el.style.transition = 'opacity .9s ease ' + delay + 'ms, transform 1.1s cubic-bezier(0.2, 0.7, 0.2, 1) ' + delay + 'ms'; layers.push(el); return el; };
+        const text = document.createElement('div');
+        text.style.cssText = 'position:absolute;left:0;right:0;top:' + pctY(222) + ';display:flex;flex-direction:column;align-items:center;text-align:center;font-family:Inter,"Helvetica Neue",Arial,sans-serif;color:#17141F;';
+        const badge = document.createElement('div');
+        badge.style.cssText = 'display:inline-flex;align-items:center;gap:' + u(18) + ';padding:' + u(8) + ' ' + u(22) + ' ' + u(8) + ' ' + u(8) + ';border:1px solid #E9E7EE;border-radius:999px;background:#FFFFFF;font-size:' + u(22) + ';color:#4A4652;letter-spacing:-0.005em;';
+        badge.innerHTML = '<span style="background:#EFEAFF;color:#5B3FD6;border-radius:999px;padding:' + u(7) + ' ' + u(20) + ';font-weight:500;">New</span>Meet Mixpanel Agent, your AI analyst<span style="color:#9A95A6;">&rarr;</span>';
+        const h1 = document.createElement('div');
+        h1.style.cssText = 'margin-top:' + u(36) + ';font-size:' + u(78) + ';font-weight:600;line-height:1.05;letter-spacing:-0.04em;';
+        h1.innerHTML = 'The product intelligence<br>system for the AI era.';
+        const sub = document.createElement('div');
+        sub.style.cssText = 'margin-top:' + u(26) + ';max-width:' + u(900) + ';font-size:' + u(27) + ';line-height:1.5;color:#5E5A66;letter-spacing:-0.005em;';
+        sub.textContent = 'Give product, engineering, and growth teams an edge with proactive AI that knows your data, and what to build next.';
+        text.appendChild(fadeIn(badge, 80)); text.appendChild(fadeIn(h1, 220)); text.appendChild(fadeIn(sub, 380));
+        wrap.appendChild(text);
+        const [cx, cy, cw, ch, cr] = cfg.card;
+        const card = document.createElement('div');
+        card.style.cssText = 'position:absolute;left:' + pctX(cx) + ';top:' + pctY(cy) + ';width:' + pctX(cw) + ';height:' + pctY(ch) + ';border-radius:' + u(cr) + ';overflow:hidden;'
+          + "background:url('assets/case-study/mixpanel-card-gradient.webp') center top / cover no-repeat;";
+        wrap.appendChild(fadeIn(card, 560, 40));
+      }
+      // Live dashboard: a host box where the panel sits; the panel scales itself to the box width and mounts when the shot plays
+      let mountPanel = () => {};
+      if (cfg.panel) {
+        const [px, py, pw, pdelay] = cfg.panel;
+        const host = document.createElement('div');
+        host.style.cssText = 'position:absolute;left:' + (px / W * 100) + '%;top:' + (py / H * 100) + '%;width:' + (pw / W * 100) + '%;text-align:left;'
+          + (calm ? '' : 'opacity:0;transform:translate(' + (-(cfg.fromX || 0)) + 'px,' + (cfg.rise || 28) + 'px);' + (cfg.blur ? 'filter:blur(' + cfg.blur + 'px);' : '') + 'transition:opacity ' + ((cfg.dur || 1) * 0.9) + 's ease ' + pdelay + 'ms, transform ' + (cfg.dur || 1) + 's cubic-bezier(0.2, 0.7, 0.2, 1) ' + pdelay + 'ms' + (cfg.blur ? ', filter ' + (cfg.dur || 1) + 's ease ' + pdelay + 'ms' : '') + ';');
+        wrap.appendChild(host); layers.push(host);
+        let started = false;
+        mountPanel = () => { if (started) return; started = true;
+          const go = () => window.mountMpAgentPanel && window.mountMpAgentPanel(host, { speed: 1, gradientStart: '#F25C9E', gradientEnd: '#FF8A4C', flipIcon: true });
+          if (window.mountMpAgentPanel) go(); else { const sc = document.createElement('script'); sc.src = 'assets/case-study/mp-agent-panel.js'; sc.onload = go; document.head.appendChild(sc); } };
+        if (calm) mountPanel();
+      }
+      // logos: after the dashboard has loaded, the "page" scrolls down to a light customer-logo band with running logos with a running carousel (Figma 1620:35484)
+      let scrollPage = () => {};
+      if (cfg.logos) {
+        const LOGOS = ["<svg viewBox=\"12 0 87 27\" fill=\"#1F2023\" aria-hidden=\"true\" style=\"height:100%;width:auto;display:block;flex:0 0 auto;\"><path d=\"M33.23 16.90C33.47 17.53 33.80 18.07 34.22 18.52C34.64 18.97 35.13 19.31 35.71 19.55C36.29 19.78 36.91 19.90 37.59 19.90C38.24 19.90 38.86 19.78 39.44 19.53C40.01 19.29 40.52 18.94 40.94 18.49C41.37 18.04 41.71 17.51 41.94 16.89C42.18 16.27 42.30 15.57 42.30 14.80V2.96H45.18V22.15H42.33V20.37C41.69 21.04 40.94 21.56 40.07 21.93C39.20 22.30 38.26 22.48 37.26 22.48C36.23 22.48 35.28 22.30 34.39 21.94C33.51 21.59 32.74 21.08 32.09 20.42C31.44 19.76 30.93 18.97 30.56 18.05C30.18 17.13 30 16.10 30 14.97V2.96H32.87V14.80C32.87 15.57 32.99 16.27 33.23 16.90Z\"/><path d=\"M50.14 2.96V9.95C50.78 9.31 51.52 8.81 52.36 8.43C53.20 8.06 54.11 7.87 55.10 7.87C56.12 7.87 57.08 8.06 57.98 8.45C58.87 8.83 59.65 9.35 60.31 10.01C60.96 10.67 61.49 11.44 61.87 12.34C62.25 13.23 62.44 14.18 62.44 15.19C62.44 16.19 62.25 17.14 61.87 18.02C61.49 18.91 60.96 19.68 60.31 20.34C59.65 21.00 58.87 21.52 57.98 21.90C57.08 22.29 56.12 22.48 55.10 22.48C54.11 22.48 53.19 22.29 52.34 21.92C51.49 21.54 50.75 21.03 50.11 20.40V22.15H47.37V2.96H50.14ZM50.45 17.08C50.70 17.66 51.04 18.18 51.48 18.61C51.92 19.05 52.43 19.40 53.02 19.66C53.60 19.91 54.23 20.04 54.91 20.04C55.57 20.04 56.19 19.91 56.77 19.66C57.36 19.40 57.86 19.05 58.29 18.61C58.72 18.18 59.06 17.66 59.32 17.08C59.58 16.49 59.70 15.86 59.70 15.19C59.70 14.51 59.58 13.88 59.32 13.28C59.06 12.69 58.72 12.17 58.29 11.73C57.86 11.30 57.36 10.95 56.77 10.71C56.19 10.46 55.57 10.34 54.91 10.34C54.25 10.34 53.63 10.46 53.04 10.71C52.46 10.95 51.95 11.30 51.51 11.73C51.07 12.17 50.72 12.69 50.47 13.28C50.21 13.88 50.08 14.51 50.08 15.19C50.08 15.86 50.21 16.49 50.45 17.08Z\"/><path d=\"M64.01 12.36C64.37 11.49 64.88 10.72 65.52 10.05C66.15 9.38 66.91 8.86 67.79 8.47C68.67 8.09 69.62 7.90 70.64 7.90C71.65 7.90 72.58 8.08 73.44 8.45C74.3 8.81 75.04 9.32 75.66 9.97C76.28 10.62 76.76 11.38 77.11 12.27C77.46 13.16 77.63 14.12 77.63 15.16V16.07H66.26C66.35 16.63 66.53 17.16 66.80 17.64C67.08 18.13 67.42 18.55 67.83 18.90C68.24 19.26 68.71 19.54 69.23 19.74C69.75 19.94 70.30 20.04 70.89 20.04C72.55 20.04 73.89 19.35 74.92 17.98L76.92 19.46C76.22 20.40 75.36 21.13 74.34 21.66C73.32 22.19 72.17 22.45 70.89 22.45C69.85 22.45 68.87 22.27 67.97 21.90C67.06 21.54 66.28 21.03 65.61 20.37C64.94 19.71 64.42 18.94 64.04 18.05C63.65 17.17 63.46 16.20 63.46 15.16C63.46 14.17 63.64 13.24 64.01 12.36ZM67.86 11.28C67.08 11.93 66.57 12.79 66.31 13.87H74.83C74.60 12.79 74.09 11.93 73.31 11.28C72.54 10.63 71.63 10.31 70.59 10.31C69.54 10.31 68.64 10.63 67.86 11.28Z\"/><path d=\"M82.81 11.60C82.22 12.24 81.93 13.10 81.93 14.20V22.15H79.16V8.17H81.90V9.90C82.25 9.33 82.70 8.88 83.26 8.55C83.82 8.23 84.48 8.06 85.25 8.06H86.21V10.64H85.06C84.14 10.64 83.39 10.96 82.81 11.60Z\"/></svg>", "<svg viewBox=\"12 0 87 27\" fill=\"#1F2023\" aria-hidden=\"true\" style=\"height:100%;width:auto;display:block;flex:0 0 auto;\"><path d=\"M44.80 14.34L41.96 10.29V14.34H39.03V5.01H41.96V8.96L44.88 5.04H48.35L44.78 9.44L48.40 14.34H44.80Z\"/><path d=\"M80.97 26.60C81.92 26.60 82.69 25.84 82.69 24.91C82.69 23.97 81.92 23.21 80.97 23.21C80.02 23.21 79.25 23.97 79.25 24.91C79.25 25.84 80.02 26.60 80.97 26.60Z\"/><path d=\"M51.05 3.60C52.00 3.60 52.77 2.84 52.77 1.91C52.77 0.97 52.00 0.21 51.05 0.21C50.10 0.21 49.33 0.97 49.33 1.91C49.33 2.84 50.10 3.60 51.05 3.60Z\"/><path d=\"M52.52 5.01H49.58V14.34H52.52V5.01Z\"/><path d=\"M49.53 21.76C49.53 18.98 51.25 16.86 53.95 16.86C55.30 16.86 56.36 17.50 56.86 18.44V17.11H59.8V26.41H56.86V25.10C56.36 26.02 55.20 26.66 53.91 26.66C51.13 26.66 49.53 24.56 49.53 21.76ZM56.98 21.76C56.98 20.43 56.22 19.33 54.76 19.33C53.39 19.33 52.54 20.35 52.54 21.76C52.54 23.17 53.39 24.21 54.76 24.21C56.23 24.21 56.98 23.11 56.98 21.76Z\"/><path d=\"M61.52 17.11H64.47V19.06C64.80 17.67 65.90 16.96 67.04 16.96C67.39 16.96 67.58 16.97 67.81 17.03L67.80 19.77C67.45 19.73 67.29 19.71 66.93 19.71C65.32 19.71 64.47 20.76 64.47 22.82V26.41H61.52V17.11Z\"/><path d=\"M68.41 21.76C68.41 18.71 70.40 16.86 73.42 16.86C76.32 16.86 78.29 18.66 78.29 21.28C78.29 21.76 78.27 22.05 78.21 22.57H71.34C71.40 23.79 72.21 24.44 73.52 24.44C74.43 24.44 75.01 24.19 75.26 23.62H78.15C77.86 25.45 75.99 26.66 73.52 26.66C70.36 26.66 68.41 24.87 68.41 21.76ZM75.37 20.74C75.36 19.50 74.66 18.85 73.41 18.85C72.13 18.85 71.36 19.60 71.34 20.74H75.37Z\"/><path d=\"M57.17 11.57V5.01H54.22V11.67V14.34H57.17H61.38V11.57H57.17Z\"/><path d=\"M65.94 11.57V5.01H62.98V11.67V14.34H65.94H70.15V11.57H65.94Z\"/><path d=\"M45.46 17.11V20.46H41.92V17.11H39.03V20.46V23.13V26.43H41.92V23.13H45.46V26.43H48.36V23.13V20.46V17.11H45.46Z\"/><path d=\"M35.39 20.89L33.58 20.39C32.97 20.21 32.76 19.94 32.76 19.56C32.76 19.15 33.09 18.90 33.51 18.86C34.12 18.79 34.59 19.05 34.59 19.71V19.75H37.69V19.71H37.69C37.69 17.85 36.12 16.83 33.50 16.83C31.11 16.83 29.53 17.99 29.53 19.75C29.53 21.16 30.38 22.11 31.86 22.47L33.72 22.94C34.27 23.11 34.49 23.39 34.49 23.81C34.49 24.27 34.02 24.54 33.55 24.56C32.86 24.59 32.35 24.22 32.32 23.62H29.28C29.33 25.40 31.07 26.65 33.67 26.65C36.14 26.65 37.74 25.51 37.74 23.58C37.74 22.16 36.85 21.27 35.39 20.89Z\"/><path d=\"M35.39 8.82L33.58 8.32C32.97 8.14 32.76 7.87 32.76 7.49C32.76 7.08 33.09 6.83 33.51 6.79C34.12 6.72 34.59 6.98 34.59 7.64V7.68H37.69V7.64H37.69C37.69 5.78 36.12 4.76 33.50 4.76C31.11 4.76 29.53 5.92 29.53 7.68C29.53 9.09 30.38 10.04 31.86 10.40L33.72 10.87C34.27 11.04 34.49 11.31 34.49 11.74C34.49 12.20 34.02 12.47 33.55 12.49C32.86 12.52 32.35 12.15 32.32 11.55H29.28C29.33 13.33 31.07 14.58 33.67 14.58C36.14 14.58 37.74 13.44 37.74 11.50C37.74 10.09 36.85 9.20 35.39 8.82Z\"/></svg>", "<svg viewBox=\"12 0 87 27\" fill=\"#1F2023\" aria-hidden=\"true\" style=\"height:100%;width:auto;display:block;flex:0 0 auto;\"><path d=\"M47.58 5.52L47.43 5.67L47.28 5.82L47.43 5.97L47.58 6.11V9.34H43.56C42.49 9.34 41.47 9.76 40.71 10.52C39.96 11.27 39.53 12.30 39.53 13.36C39.53 14.43 39.96 15.46 40.71 16.21C41.47 16.97 42.49 17.39 43.56 17.39H47.50C47.52 17.39 47.54 17.38 47.56 17.37C47.58 17.35 47.59 17.33 47.59 17.30V6.91C47.59 5.89 47.92 4.91 48.54 4.10C49.16 3.30 50.03 2.72 51.01 2.46C52.00 2.20 53.04 2.27 53.97 2.66C54.85 3.03 55.59 3.66 56.10 4.46L56.20 4.62L59.66 10.68V6.91C59.66 5.89 60.00 4.91 60.62 4.10C61.24 3.30 62.11 2.72 63.09 2.46C64.07 2.20 65.11 2.27 66.05 2.66C66.93 3.03 67.67 3.66 68.17 4.46L68.27 4.62L71.73 10.68V2.30H74.96L75.25 2.60L75.55 2.30H78.77V19.82L78.77 20.01C78.73 20.96 78.39 21.87 77.81 22.63C77.19 23.43 76.32 24.01 75.34 24.27C74.36 24.53 73.32 24.46 72.38 24.07C71.45 23.68 70.66 22.98 70.16 22.10L66.70 16.04V19.82L66.69 20.01C66.65 20.96 66.32 21.87 65.74 22.63C65.12 23.43 64.25 24.01 63.27 24.27C62.29 24.53 61.25 24.46 60.31 24.07C59.37 23.68 58.59 22.98 58.09 22.10L54.62 16.04V19.82C54.62 21.04 54.14 22.21 53.27 23.08C52.41 23.94 51.24 24.43 50.01 24.43H43.56C40.63 24.43 37.81 23.26 35.74 21.19C33.66 19.11 32.50 16.30 32.5 13.36C32.5 10.43 33.66 7.61 35.74 5.54C37.81 3.46 40.63 2.30 43.56 2.30H47.58V5.52ZM74.75 2.80V19.82C74.75 19.95 74.71 20.07 74.63 20.18C74.55 20.28 74.44 20.35 74.31 20.39C74.19 20.42 74.05 20.41 73.93 20.36C73.81 20.31 73.71 20.22 73.65 20.11L65.65 6.12L65.65 6.12L65.58 6.01C65.41 5.76 65.16 5.56 64.88 5.44C64.56 5.31 64.20 5.28 63.86 5.37C63.52 5.46 63.22 5.66 63.01 5.94C62.80 6.22 62.68 6.56 62.68 6.91V19.82C62.68 19.95 62.64 20.07 62.56 20.18C62.48 20.28 62.37 20.35 62.24 20.39C62.11 20.42 61.98 20.41 61.86 20.36C61.74 20.31 61.64 20.22 61.58 20.11L53.58 6.12L53.58 6.12L53.51 6.01C53.33 5.76 53.09 5.56 52.81 5.44C52.49 5.31 52.13 5.28 51.79 5.37C51.45 5.46 51.15 5.66 50.94 5.94C50.72 6.22 50.61 6.56 50.61 6.91V19.82C50.61 19.90 50.59 19.97 50.56 20.04C50.53 20.12 50.49 20.18 50.43 20.24C50.38 20.29 50.31 20.33 50.24 20.36C50.17 20.39 50.09 20.41 50.01 20.41H43.56C41.69 20.41 39.90 19.67 38.58 18.35C37.26 17.02 36.51 15.23 36.51 13.36C36.51 11.50 37.26 9.70 38.58 8.38C39.90 7.06 41.69 6.32 43.56 6.32H47.08V5.32H43.56C41.43 5.32 39.38 6.17 37.87 7.67C36.36 9.18 35.51 11.23 35.51 13.36C35.51 15.50 36.36 17.54 37.87 19.05C39.38 20.56 41.43 21.41 43.56 21.41H50.01C50.22 21.41 50.43 21.37 50.62 21.29C50.82 21.21 50.99 21.09 51.14 20.94C51.29 20.80 51.41 20.62 51.49 20.43C51.57 20.23 51.61 20.03 51.61 19.82V6.91C51.61 6.78 51.65 6.65 51.73 6.55C51.81 6.45 51.92 6.37 52.05 6.34C52.17 6.31 52.30 6.32 52.42 6.37C52.51 6.40 52.59 6.46 52.66 6.54L52.71 6.62L60.71 20.61L60.71 20.61C60.88 20.91 61.15 21.15 61.48 21.29C61.80 21.42 62.16 21.44 62.50 21.35C62.84 21.26 63.14 21.06 63.35 20.79C63.56 20.51 63.68 20.17 63.68 19.82V6.91C63.68 6.78 63.72 6.65 63.80 6.55C63.88 6.45 63.99 6.37 64.12 6.34C64.24 6.31 64.38 6.32 64.50 6.37C64.59 6.40 64.67 6.46 64.73 6.54L64.78 6.62L72.78 20.61L72.78 20.61C72.96 20.91 73.23 21.15 73.55 21.29C73.87 21.42 74.23 21.44 74.57 21.35C74.91 21.26 75.21 21.06 75.42 20.79C75.64 20.51 75.75 20.17 75.75 19.82V2.80H74.75Z\"/></svg>", "<svg viewBox=\"12 0 87 27\" fill=\"#1F2023\" aria-hidden=\"true\" style=\"height:100%;width:auto;display:block;flex:0 0 auto;\"><path d=\"M31.40 21.29C30.37 21.47 29.33 21.53 28.24 21.67L24.94 11.99V22.09C23.91 22.20 22.97 22.34 22 22.48V4H24.74L28.50 14.49V4H31.40V21.29ZM37.09 10.77C38.21 10.77 39.92 10.71 40.95 10.71V13.60C39.67 13.60 38.17 13.60 37.09 13.65V17.95C38.79 17.84 40.48 17.70 42.20 17.65V20.43L34.20 21.06V4H42.20V6.88H37.09V10.77V10.77ZM52.94 6.88H49.95V20.17C48.97 20.17 48.00 20.17 47.06 20.21V6.88H44.06V4H52.94L52.94 6.88V6.88ZM57.64 10.57H61.59V13.46H57.64V20.01H54.80V4H62.87V6.88H57.64V10.57V10.57ZM67.57 17.48C69.21 17.52 70.87 17.65 72.48 17.74V20.59C69.90 20.43 67.32 20.26 64.68 20.21V4H67.57V17.48ZM74.92 20.79C75.84 20.84 76.81 20.90 77.75 21.00V4H74.92V20.79V20.79ZM90.41 4L86.74 12.79L90.41 22.48C89.33 22.34 88.24 22.14 87.16 21.96L85.08 16.62L82.97 21.53C81.92 21.35 80.91 21.29 79.86 21.15L83.58 12.68L80.23 4H83.33L85.23 8.85L87.25 4H90.41V4Z\"/></svg>"];
+        const px = (v) => (v / W * 100) + '%', track = document.createElement('div'), split = !!cfg.split, view2 = document.createElement('div'); let seen2 = !split, VH = cfg.view || H; // VH: the visible height the features pin to, in image px
+        if (split) {   // split (Alex, 2026-11-22): hero + dashboard stay in this frame; the logo band, H2 and sticky features get their own frame below, driven by the page scroll
+          // frame 2 is its own fixed-height window that scrolls inside itself (auto play, wheel or touch over it, or the rail); the page scroll is never taken over
+          VH = 1400; view2.style.cssText = 'position:relative;display:block;width:100%;aspect-ratio:' + W + ' / ' + VH + ';overflow:hidden;border-radius:8px;container-type:inline-size;';
+          track.style.cssText = 'position:absolute;left:0;right:0;top:0;transition:transform 1.6s cubic-bezier(0.65, 0, 0.25, 1);will-change:transform;';
+          view2.appendChild(track); const fig = wrap.closest('figure'); fig.parentNode.insertBefore(view2, fig.nextSibling);
+        } else {
+          track.style.cssText = 'position:absolute;left:0;right:0;top:0;height:' + (H / VH * 100) + '%;transition:transform 1.6s cubic-bezier(0.65, 0, 0.25, 1);will-change:transform;';
+          while (wrap.firstChild) track.appendChild(wrap.firstChild);
+          wrap.appendChild(track); wrap.style.overflow = 'hidden';
+        }
+        if (!document.getElementById('mp-logo-kf')) { const st = document.createElement('style'); st.id = 'mp-logo-kf'; st.textContent = '@keyframes mpLogoRun{from{transform:translateX(0)}to{transform:translateX(-50%)}}@media (prefers-reduced-motion: reduce){[data-mp-run]{animation:none !important}}'; document.head.appendChild(st); }
+        const band = document.createElement('div'); const bh = cfg.logos.band;
+        band.style.cssText = 'position:absolute;left:0;width:100%;top:100%;height:' + (bh / H * 100) + '%;container-type:inline-size;'
+          + "background:url('assets/case-study/mp-home-frame-side.webp') 0 0 / 100% auto repeat-y;"; // light band; the page frame's border and outer margin carry on down the sides
+        const set = LOGOS.map((l) => '<span style="display:flex;align-items:center;justify-content:center;width:8.2cqw;height:1.75cqw;flex:0 0 auto;">' + l + '</span>').join('');
+        band.innerHTML = '<div style="position:absolute;left:' + px(56) + ';right:' + px(2126 - 2070) + ';top:0;bottom:0;display:flex;align-items:stretch;border-top:1px solid #EEEDF2;">'
+          + '<div style="flex:1 1 auto;min-width:0;overflow:hidden;display:flex;align-items:center;-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);">'
+          + '<div data-mp-run style="display:flex;align-items:center;width:max-content;animation:mpLogoRun 26s linear infinite;">' + set.repeat(8) + '</div></div></div>';
+        if (bh) track.appendChild(band);
+        let scrolled = false;
+        // the rest of the homepage (Figma 1647:38047) sits below the logo band, in slices; the frame then scrolls through it, holds at the footer, and loops
+        const pg = cfg.logos.page; let pageH = 0;
+        if (pg && pg.feature) pg.h = (pg.introH || 0) + VH + (pg.feature.steps.length - 1) * pg.feature.stepH + pg.feature.tail;
+        const TH = split && pg ? bh + pg.h : H, T0 = split ? 0 : H;   // frame 2 is exactly the band plus the page
+        if (split && pg) { track.style.height = (TH / VH * 100) + '%'; band.style.top = '0'; band.style.height = (bh / TH * 100) + '%'; }
+        if (pg) {
+          const side = document.createElement('div');
+          side.style.cssText = 'position:absolute;left:0;width:100%;top:' + ((T0 + bh) / TH * 100) + '%;height:' + (pg.h / TH * 100) + '%;background:url(\'assets/case-study/mp-home-frame-side.webp\') 0 0 / 100% auto repeat-y;';
+          const col = document.createElement('div'); col.style.cssText = 'position:absolute;top:0;bottom:0;left:' + px(56) + ';width:' + px(2014) + ';display:flex;flex-direction:column;background:#F5F5F5;';   // same grey as the sections, so nothing white shows while they fade in
+          // each page section rises and fades in as it scrolls into the frame (and again on every loop)
+          // intro: a centered H2 and subhead (live text) that rises in like the sections
+          if (pg.intro) { wrap.style.containerType = 'inline-size'; const iu = (v) => (v / W * 100) + 'cqw', box = document.createElement('div');
+            box.style.cssText = 'height:' + ((pg.introH || pg.h) / pg.h * 100) + '%;flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:#F5F5F5;padding:0 ' + iu(200) + ';box-sizing:border-box;font-family:Garnett,"Helvetica Neue",Arial,sans-serif;'
+              + (calm ? '' : 'opacity:0;transform:translateY(60px);transition:opacity .9s ease, transform 1.1s cubic-bezier(0.2, 0.7, 0.2, 1);');
+            box.innerHTML = '<div style="font-size:' + iu(64.4) + ';font-weight:500;line-height:1.2;letter-spacing:-0.02em;color:#17141F;max-width:' + iu(1560) + ';">' + pg.intro.title + '</div>'
+              + '<div style="margin-top:' + iu(26) + ';font-size:' + iu(26) + ';line-height:1.6;letter-spacing:0.02em;color:#5E5A66;max-width:' + iu(980) + ';">' + pg.intro.sub + '</div>';
+            col.appendChild(box); pg.introEl = box; }
+          // feature: a pinned scroller (Alex's reference recording). The card stays put on the left while the frame scrolls; each step swaps the
+          // copy on the right (old blurs up and out, new rises in), plays its own card animation, and a thin progress line tracks the steps
+          if (pg.feature) { const ft = pg.feature, iu = (v) => (v / W * 100) + 'cqw', n = ft.steps.length, sec = document.createElement('div');
+            ft.h = VH + (n - 1) * ft.stepH + ft.tail; ft.top = T0 + bh + (pg.introH || 0);
+            sec.style.cssText = 'position:relative;flex:0 0 auto;height:' + (ft.h / pg.h * 100) + '%;background:#F5F5F5;font-family:Garnett,Helvetica Neue,Arial,sans-serif;color:#17141F;';
+            if (!document.getElementById('mp-feat-css')) { const st = document.createElement('style'); st.id = 'mp-feat-css';
+              const E = 'cubic-bezier(0.2, 0.7, 0.2, 1)';
+              st.textContent = '[data-ft-copy]{position:absolute;left:0;right:0;bottom:0;opacity:0;transform:translateY(' + iu(70) + ');filter:blur(6px);transition:opacity .7s ease,transform .9s ' + E + ',filter .7s ease;pointer-events:none;}'
+                + '[data-ft-copy].past{transform:translateY(-' + iu(70) + ');}'
+                + '[data-ft-copy].on{opacity:1;transform:none;filter:none;transition-delay:.18s;}'
+                + '[data-ft-vis]{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:0;transform:scale(.97);transition:opacity .6s ease,transform .8s ' + E + ';}'
+                + '[data-ft-vis].on{opacity:1;transform:none;transition-delay:.12s;}'
+                + '[data-ft-vis] [data-a]{opacity:0;transform:translateY(' + iu(44) + ');filter:blur(8px);transition:opacity .8s ease,transform 1s ' + E + ',filter .8s ease;}'
+                + '[data-ft-vis] [data-ft-main]{transition-delay:.5s;}[data-ft-vis].on [data-draw]{transition-delay:1s;}'
+                + '[data-ft-vis] [data-ft-chip]{transition-delay:1.05s;}'
+                + '[data-ft-vis].on [data-a]{filter:none;}'
+                + '[data-ft-spot]{opacity:0;transform:translateY(-50%) translateY(' + iu(44) + ');filter:blur(8px);transition:opacity .6s ease,transform .9s ' + E + ',filter .6s ease;}'
+                + '[data-ft-spot].on{opacity:1;transform:translateY(-50%);filter:none;transition-duration:.8s,1s,.8s;transition-delay:.55s;}'
+                + '[data-ft-vis] [data-ft-base]{opacity:0;transition:opacity .7s ease;}'
+                + '[data-ft-vis].on [data-ft-base]{opacity:1;}'
+                + '[data-ft-vis] [data-ft-col]{transform:scaleY(0);transform-origin:bottom;transition:transform 1.1s ' + E + ';}'
+                + '[data-ft-vis].on [data-ft-col]{transform:scaleY(1);}'
+                + '[data-ft-vis] [data-ft-glow]{opacity:0;transform:scale(.85);transition:opacity 1.4s ease .55s,transform 1.8s ' + E + ' .55s;}'
+                + '[data-ft-vis].on [data-ft-glow]{opacity:1;transform:none;}'
+                + '[data-ft-vis].on [data-a]{opacity:1;transform:none;}'
+                + '[data-ft-vis] [data-grow]{transform:scaleY(0);transform-origin:bottom;transition:transform .9s ' + E + ';}'
+                + '[data-ft-vis].on [data-grow]{transform:scaleY(1);}'
+                + '[data-ft-vis] [data-wide]{transform:scaleX(0);transform-origin:left;transition:transform 1.2s ' + E + ';}'
+                + '[data-ft-vis].on [data-wide]{transform:scaleX(1);}'
+                + '[data-ft-vis] [data-draw]{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.6s ' + E + ';}'
+                + '[data-ft-vis].on [data-draw]{stroke-dashoffset:0;}'
+                + '@keyframes ftCursor{0%{transform:translate(0,0)}30%{transform:translate(' + iu(180) + ',' + iu(90) + ')}60%{transform:translate(' + iu(60) + ',' + iu(210) + ')}100%{transform:translate(0,0)}}'
+                + '[data-ft-vis].on [data-cursor]{animation:ftCursor 5s ease-in-out infinite;}'
+                + '@media (prefers-reduced-motion: reduce){[data-ft-copy],[data-ft-vis],[data-ft-vis] *{transition:none !important;animation:none !important;}}';
+              document.head.appendChild(st); }
+            const ICON = { ai: '<path d="M12 2.5c.7 4.8 2.7 7 9.5 9.5-6.8 2.5-8.8 4.7-9.5 9.5-.7-4.8-2.7-7-9.5-9.5 6.8-2.5 8.8-4.7 9.5-9.5z" stroke="url(#ftAiG)"/>',
+              bars: '<rect x="3.5" y="3.5" width="4" height="17" rx="1.5"/><rect x="10" y="11" width="4" height="9.5" rx="1.5"/><rect x="16.5" y="15" width="4" height="5.5" rx="1.5"/>',
+              replay: '<rect x="7" y="3" width="14" height="14" rx="2"/><path d="M4 7v12a2 2 0 0 0 2 2h12"/><path d="M12 7.5v5l4-2.5z"/>',
+              flask: '<path d="M9 3h6M10 3v6l-5.5 9.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3"/><path d="M7.5 15h9"/>',
+              tree: '<rect x="9" y="3" width="6" height="5" rx="1"/><rect x="3" y="16" width="6" height="5" rx="1"/><rect x="15" y="16" width="6" height="5" rx="1"/><path d="M12 8v4M6 16v-4h12v4"/>' };
+            const pill = (s) => { const ai = s.icon === 'ai';
+              return '<div style="display:inline-flex;align-items:center;gap:' + iu(12) + ';height:' + iu(62) + ';padding:0 ' + iu(22) + ';border-radius:' + iu(10) + ';font-size:' + iu(29) + ';line-height:1;letter-spacing:0.01em;'
+                + (ai ? 'border:' + iu(2.5) + ' solid transparent;background:linear-gradient(90deg,#FBF1FF,#FFF3EC) padding-box,linear-gradient(90deg,#C86BFA,#F2895B) border-box;' : 'border:' + iu(2.5) + ' solid ' + s.c[1] + ';background:' + s.c[0] + ';color:' + s.c[2] + ';') + '">'
+                + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:' + iu(32) + ';height:' + iu(32) + ';flex:0 0 auto;' + (ai ? 'color:#D86FC8;' : '') + '">' + ICON[s.icon] + '</svg>'
+                + '<span style="padding-top:' + iu(3) + ';' + (ai ? 'background:linear-gradient(90deg,#C86BFA,#F2895B);-webkit-background-clip:text;background-clip:text;color:transparent;' : '') + '">' + s.tag + '</span></div>'; };
+            const copy = ft.steps.map((s) => '<div data-ft-copy>'   // tag pills (pill(s)) removed at Alex's request
+
+              + '<h2 style="margin:0;font-size:' + iu(64.4) + ';font-weight:500;line-height:1.2;letter-spacing:-0.02em;color:#17141F;white-space:nowrap;">' + s.title + '</h2>'
+              + '<div style="margin-top:' + iu(18) + ';font-size:' + iu(29) + ';line-height:1.5;letter-spacing:0.01em;color:#5E5A66;max-width:' + iu(900) + ';">' + s.sub + '</div>'
+              + '</div>').join('');   // the Explore buttons (s.button) and gradient callout cards (s.card) were removed at Alex's request; their copy stays in the config
+            // one small live visual per step, inside the pinned card
+            const box = (inner, w, extra) => '<div data-a style="width:' + iu(w || 560) + ';border-radius:' + iu(16) + ';background:#FFFFFF;box-shadow:0 ' + iu(10) + ' ' + iu(30) + ' rgba(23,20,31,0.06),inset 0 0 0 ' + iu(1.5) + ' #EEEDF2;' + (extra || '') + '">' + inner + '</div>';
+            const mono = (t, c) => '<div style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:' + iu(15) + ';letter-spacing:0.12em;text-transform:uppercase;color:' + (c || '#8E879C') + ';">' + t + '</div>';
+            const big = (attr, t) => '<div ' + attr + ' style="margin-top:' + iu(10) + ';font-size:' + iu(64) + ';line-height:1.15;font-weight:500;letter-spacing:-0.02em;font-variant-numeric:tabular-nums;">' + t + '</div>';
+            const VIS = {
+              ai: '<div style="display:flex;flex-direction:column;gap:' + iu(22) + ';align-items:flex-end;width:' + iu(560) + ';">'
+                + '<div data-a style="padding:' + iu(20) + ' ' + iu(26) + ';border-radius:' + iu(14) + ';background:#17141F;color:#FFFFFF;font-size:' + iu(24) + ';line-height:1.4;max-width:' + iu(420) + ';">Why did signups drop this week?</div>'
+                + box('<div style="padding:' + iu(30) + ';">' + mono('Mixpanel AI', '#C86BFA') + '<div style="margin-top:' + iu(12) + ';font-size:' + iu(26) + ';line-height:1.45;">Web signups fell <b style="font-weight:500;color:#D9480F;">20%</b> after the Jun 3 release. Mobile is flat.</div>'
+                  + '<svg viewBox="0 0 300 90" preserveAspectRatio="none" style="display:block;width:100%;height:' + iu(110) + ';margin-top:' + iu(18) + ';overflow:visible;"><path pathLength="1" data-draw d="M0 22 L40 26 L80 18 L120 24 L160 20 L190 58 L230 66 L270 62 L300 68" fill="none" stroke="#7856FF" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg></div>', 560, 'transition-delay:.9s;') + '</div>',
+              bars: box('<div style="padding:' + iu(32) + ';">' + mono('Signups · last 30 days') + big('data-count="38214"', '0')
+                + '<div style="display:flex;align-items:flex-end;gap:' + iu(10) + ';height:' + iu(200) + ';margin-top:' + iu(26) + ';">'
+                + [38, 52, 46, 61, 58, 72, 66, 80, 74, 88, 84, 96].map((v, i) => '<div data-grow style="flex:1;height:' + v + '%;border-radius:' + iu(6) + ' ' + iu(6) + ' ' + iu(2) + ' ' + iu(2) + ';background:' + (i === 11 ? '#7856FF' : '#D9D0FF') + ';transition-delay:' + (0.75 + i * 0.05).toFixed(2) + 's;"></div>').join('') + '</div></div>'),
+              replay: box('<div style="display:flex;gap:' + iu(8) + ';padding:' + iu(16) + ' ' + iu(20) + ';border-bottom:' + iu(1.5) + ' solid #EEEDF2;">' + ('<i style="width:' + iu(12) + ';height:' + iu(12) + ';border-radius:50%;background:#E5E3EA;"></i>').repeat(3) + '</div>'
+                + '<div style="position:relative;height:' + iu(300) + ';padding:' + iu(28) + ';">'
+                + '<div style="height:' + iu(26) + ';width:55%;border-radius:' + iu(6) + ';background:#EEEDF2;"></div><div style="height:' + iu(16) + ';width:80%;margin-top:' + iu(18) + ';border-radius:' + iu(6) + ';background:#F3F2F6;"></div><div style="height:' + iu(16) + ';width:68%;margin-top:' + iu(12) + ';border-radius:' + iu(6) + ';background:#F3F2F6;"></div>'
+                + '<div style="height:' + iu(56) + ';width:' + iu(190) + ';margin-top:' + iu(34) + ';border-radius:999px;background:#17141F;"></div>'
+                + '<svg data-cursor viewBox="0 0 24 24" style="position:absolute;left:' + iu(150) + ';top:' + iu(60) + ';width:' + iu(34) + ';height:' + iu(34) + ';"><path d="M4 3l15 7-6.5 2L10 19z" fill="#17141F" stroke="#FFFFFF" stroke-width="1.5" stroke-linejoin="round"/></svg></div>'
+                + '<div style="display:flex;align-items:center;gap:' + iu(16) + ';padding:' + iu(18) + ' ' + iu(24) + ' ' + iu(22) + ';border-top:' + iu(1.5) + ' solid #EEEDF2;font-family:ui-monospace,Menlo,monospace;font-size:' + iu(15) + ';color:#8E879C;">'
+                + '<svg viewBox="0 0 24 24" style="width:' + iu(22) + ';height:' + iu(22) + ';"><path d="M7 4l13 8-13 8z" fill="#17141F"/></svg>'
+                + '<div style="flex:1;height:' + iu(8) + ';border-radius:999px;background:#EEEDF2;overflow:hidden;"><div data-wide style="height:100%;width:64%;background:#7856FF;transition-duration:5s;transition-timing-function:linear;"></div></div>0:42</div>', 560),
+              flask: box('<div style="padding:' + iu(32) + ';">' + '<div style="display:flex;justify-content:space-between;align-items:center;">' + mono('Checkout v2 · conversion') + '<span style="padding:' + iu(6) + ' ' + iu(12) + ';border-radius:999px;background:#E8F3EC;color:#1F6B3F;font-size:' + iu(15) + ';">Significant</span></div>'
+                + big('data-count="12.4" data-pre="+" data-post="%"', '+0%') + '<div style="margin-top:' + iu(2) + ';font-size:' + iu(20) + ';color:#8E879C;">lift for variant B</div>'
+                + [['A · Control', 58, '#D9D0FF'], ['B · New checkout', 86, '#7856FF']].map(([l, v, c], i) => '<div style="margin-top:' + iu(i ? 18 : 30) + ';font-size:' + iu(19) + ';color:#5E5A66;">' + l + '</div><div style="margin-top:' + iu(8) + ';height:' + iu(30) + ';border-radius:' + iu(8) + ';background:#F3F2F6;overflow:hidden;"><div data-wide style="height:100%;width:' + v + '%;border-radius:' + iu(8) + ';background:' + c + ';transition-delay:' + (0.85 + i * 0.2) + 's;"></div></div>').join('') + '</div>'),
+              tree: '<div data-a style="position:relative;width:' + iu(600) + ';height:' + iu(520) + ';">'
+                + '<svg viewBox="0 0 600 520" style="position:absolute;inset:0;width:100%;height:100%;overflow:visible;" fill="none" stroke="#C9BFF5" stroke-width="2">'
+                + ['M300 130 V200 H100 V300', 'M300 200 V300', 'M300 200 H500 V300'].map((d, i) => '<path pathLength="1" data-draw d="' + d + '" style="transition-delay:' + (0.9 + i * 0.15) + 's;" vector-effect="non-scaling-stroke"/>').join('') + '</svg>'
+                + [[300, 40, 'Revenue', '$4.2M', 1], [100, 300, 'New users', '38.2K'], [300, 300, 'Activation', '41%'], [500, 300, 'Retention', '68%']].map(([x, y, l, v, root], i) => '<div data-a style="position:absolute;left:' + ((x - 92) / 6) + '%;top:' + (y / 5.2) + '%;width:' + (184 / 6) + '%;padding:' + iu(16) + ' ' + iu(18) + ';border-radius:' + iu(14) + ';background:' + (root ? '#17141F' : '#FFFFFF') + ';color:' + (root ? '#FFFFFF' : '#17141F') + ';box-shadow:0 ' + iu(8) + ' ' + iu(24) + ' rgba(23,20,31,0.07),inset 0 0 0 ' + iu(1.5) + ' ' + (root ? '#17141F' : '#EEEDF2') + ';transition-delay:' + (root ? 0.65 : 1.2 + i * 0.12) + 's;">'
+                  + '<div style="font-size:' + iu(17) + ';color:' + (root ? '#B9B3C9' : '#8E879C') + ';">' + l + '</div><div style="margin-top:' + iu(4) + ';font-size:' + iu(34) + ';font-weight:500;letter-spacing:-0.02em;">' + v + '</div></div>').join('') + '</div>' };
+            // each step's card is a small product hero (Figma 1657:39483): a gradient of light columns grows up, a glow blooms, then the UI cards rise in
+            const THEME = { ai: ['#FFF3EC', '#F6B8D2', '#8B5CF6', 'rgba(255,170,140,0.55)'], bars: ['#F7F3FF', '#C9B8FF', '#5B2EE0', 'rgba(150,120,255,0.5)'],
+              replay: ['#EEF6FF', '#AFD4F6', '#2F78CF', 'rgba(120,190,255,0.5)'], flask: ['#EFF8F2', '#AEDCBE', '#1E7A4B', 'rgba(130,220,170,0.5)'], tree: ['#FFF4EC', '#FFC6A0', '#E0612F', 'rgba(255,170,110,0.55)'] };
+            const COLS = [62, 78, 90, 70, 96, 84, 100, 74, 88, 66];
+            const bg = (k) => { const t = THEME[k];
+              return '<div data-ft-base style="position:absolute;inset:0;background:linear-gradient(180deg,' + t[0] + ' 0%,' + t[1] + ' 58%,' + t[2] + ' 100%);"></div>'
+                + '<div style="position:absolute;inset:0;display:flex;align-items:flex-end;">' + COLS.map((h, i) => '<div data-ft-col style="flex:1;height:' + h + '%;background:linear-gradient(0deg,rgba(255,255,255,0.34),rgba(255,255,255,0.06) 70%,rgba(255,255,255,0));box-shadow:inset -' + iu(1.5) + ' 0 0 rgba(255,255,255,0.22);transition-delay:' + (0.1 + Math.abs(i - 4.5) * 0.06).toFixed(2) + 's;"></div>').join('') + '</div>'
+                + '<div data-ft-glow style="position:absolute;left:10%;right:10%;top:18%;height:55%;border-radius:50%;background:radial-gradient(closest-side,' + t[3] + ',rgba(255,255,255,0));filter:blur(' + iu(30) + ');"></div>'; };
+            const CHIP = { ai: ['Insight · 2 min ago', 'Auto-flagged'], bars: ['ARPU ($)', '46.97', '+13.06%'], replay: ['Rage clicks', '128', '+9 today'], flask: ['p-value', '0.012', 'Confident'], tree: ['Goal on track', '92%', 'Q3 target'] };
+            const chip = (k) => { const c = CHIP[k];
+              return '<div data-a data-ft-chip style="position:absolute;right:' + iu(48) + ';top:' + iu(70) + ';z-index:2;padding:' + iu(18) + ' ' + iu(22) + ';border-radius:' + iu(14) + ';background:#FFFFFF;box-shadow:0 ' + iu(14) + ' ' + iu(36) + ' rgba(23,20,31,0.12);min-width:' + iu(170) + ';">'
+                + '<div style="font-size:' + iu(15) + ';color:#8E879C;">' + c[0] + '</div>'
+                + (c.length > 2 ? '<div style="margin-top:' + iu(4) + ';font-size:' + iu(44) + ';font-weight:500;letter-spacing:-0.02em;line-height:1.1;">' + c[1] + '</div><div style="margin-top:' + iu(8) + ';display:inline-block;padding:' + iu(3) + ' ' + iu(8) + ';border-radius:' + iu(6) + ';background:#E8F3EC;color:#1F6B3F;font-size:' + iu(14) + ';">' + c[2] + '</div>'
+                  : '<div style="margin-top:' + iu(8) + ';display:inline-block;padding:' + iu(4) + ' ' + iu(10) + ';border-radius:' + iu(6) + ';background:#17141F;color:#FFFFFF;font-size:' + iu(15) + ';">' + c[1] + '</div>') + '</div>'; };
+            const pin = document.createElement('div');
+            pin.style.cssText = 'position:absolute;left:0;right:0;top:0;height:' + (VH / ft.h * 100) + '%;will-change:top;';
+            pin.innerHTML = '<svg width="0" height="0" style="position:absolute;"><defs><linearGradient id="ftAiG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C86BFA"/><stop offset="1" stop-color="#F2895B"/></linearGradient></defs></svg>'
+              + '<div style="position:absolute;left:' + iu(84) + ';top:' + iu(120) + ';bottom:' + iu(120) + ';width:' + iu(806) + ';border-radius:' + iu(34) + ';background:transparent;overflow:hidden;">'
+              + ft.steps.map((s) => '<div data-ft-vis>' + bg(s.icon) + '<div data-a data-ft-main style="position:relative;z-index:1;display:flex;align-items:center;justify-content:center;width:100%;height:100%;"></div>' + chip(s.icon) + '</div>').join('')
+              + '<div data-ft-spot style="position:absolute;left:' + iu(40) + ';right:' + iu(40) + ';top:50%;z-index:1;pointer-events:none;"><div data-ft-view style="position:relative;width:100%;height:' + iu(500) + ';overflow:hidden;border-radius:' + iu(14) + ';background:#FFFFFF;box-shadow:0 ' + iu(18) + ' ' + iu(44) + ' rgba(23,20,31,0.16);"><div data-ft-panel style="position:absolute;left:0;top:0;width:1500px;transform-origin:0 0;"></div></div></div>' + '</div>'
+              + '<div style="position:absolute;left:' + iu(1004) + ';right:' + iu(160) + ';top:' + iu(120) + ';bottom:' + iu(120) + ';">' + copy + '</div>'
+              // side rail (Alex's ref): one icon per step, the dark square slides to the step in view; click an icon to jump there
+              + '<div data-ft-rail style="position:absolute;right:' + iu(36) + ';top:50%;transform:translateY(-50%);width:' + iu(96) + ';padding:' + iu(14) + ';box-sizing:border-box;border-radius:' + iu(22) + ';background:#EAEAEA;box-shadow:inset 0 0 0 ' + iu(1.5) + ' #E0E0E0;">'
+              + '<div data-ft-knob style="position:absolute;left:' + iu(14) + ';top:' + iu(14) + ';width:' + iu(68) + ';height:' + iu(68) + ';border-radius:' + iu(16) + ';background:#17141F;box-shadow:0 ' + iu(6) + ' ' + iu(16) + ' rgba(23,20,31,0.25);transition:transform .55s cubic-bezier(0.2,0.7,0.2,1);"></div>'
+              + ft.steps.map((s, j) => '<button type="button" data-ft-go="' + j + '" aria-label="' + s.tag + '" style="position:relative;display:flex;align-items:center;justify-content:center;width:' + iu(68) + ';height:' + iu(68) + ';margin-top:' + (j ? iu(12) : '0') + ';padding:0;border:0;background:none;cursor:pointer;color:#17141F;transition:color .35s ease;">'
+                + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:' + iu(32) + ';height:' + iu(32) + ';">' + ICON[s.icon].replace(' stroke="url(#ftAiG)"', '') + '</svg></button>').join('') + '</div>';
+            sec.appendChild(pin); col.appendChild(sec);
+            // the card's graphic is a live spot of the dashboard above: a second agent panel, cropped to its dashboard card, switched to each step's tab
+            const spot = pin.querySelector('[data-ft-spot]'), view = spot.querySelector('[data-ft-view]'), phost = spot.querySelector('[data-ft-panel]');
+            const TAB = { ai: 'ai', bars: 'analytics', replay: 'replay', flask: 'experiments', tree: 'trees' };
+            let pc = null, spotT = 0;
+            const fit = () => { const head = phost.querySelector('[data-acp="head"]'), card = head && head.nextElementSibling; if (!card || !view.clientWidth) return;
+              phost.style.transform = 'none'; const hr = phost.getBoundingClientRect(), cr = card.getBoundingClientRect(); if (!cr.width) return;
+              const k = view.clientWidth / (cr.width * 0.7); view.style.height = Math.min(cr.height * k * 0.82, view.clientWidth * 1.05) + 'px';   // a spot, not the whole board: zoomed in on its top-left 70%
+              phost.style.transform = 'scale(' + k + ') translate(' + (hr.left - cr.left) + 'px,' + (hr.top - cr.top) + 'px)'; };
+            const hush = () => { pc.state.paused = true; if (pc._autoTimer) clearTimeout(pc._autoTimer); };
+            const showSpot = (i) => { clearTimeout(spotT); spot.classList.remove('on'); if (i < 0) return;
+              const go = () => { hush(); pc.selectTab(TAB[ft.steps[i].icon]); fit(); requestAnimationFrame(() => spot.classList.add('on')); setTimeout(fit, 500); };
+              spotT = setTimeout(() => { if (pc) return go();
+                const m = () => { pc = window.mountMpAgentPanel(phost, { speed: 3 }); hush(); go(); setTimeout(fit, 700); setTimeout(fit, 1500); };
+                if (window.mountMpAgentPanel) m(); else { const sc = document.createElement('script'); sc.src = 'assets/case-study/mp-agent-panel.js'; sc.onload = m; document.head.appendChild(sc); } }, 380); };
+            window.addEventListener('resize', fit);
+            const copies = [...pin.querySelectorAll('[data-ft-copy]')], copyCol = copies[0].parentElement, viss = [...pin.querySelectorAll('[data-ft-vis]')], knob = pin.querySelector('[data-ft-knob]'), gos = [...pin.querySelectorAll('[data-ft-go]')];
+            gos.forEach((g) => g.addEventListener('click', () => { const j = +g.dataset.ftGo;
+              stop(); taken = true; track.style.opacity = '1'; to(ft.top + j * ft.stepH + ft.stepH * 0.85, ease); }));
+            let act = -2;
+            const count = (el) => { const to = parseFloat(el.dataset.count), dec = (el.dataset.count.split('.')[1] || '').length, pre = el.dataset.pre || '', post = el.dataset.post || '', t0 = performance.now();
+              const tick = (t) => { const k = Math.min(1, (t - t0) / 1400), e = 1 - Math.pow(1 - k, 3), v = to * e;
+                el.textContent = pre + (dec ? v.toFixed(dec) : Math.round(v).toLocaleString('en-US')) + post; if (k < 1 && viss[act] && viss[act].contains(el)) requestAnimationFrame(tick); };
+              requestAnimationFrame(tick); };
+            const setStep = (i) => { if (i === act) return; act = i;
+              showSpot(i);
+              if (i < 0) { copies.forEach((c, j) => { c.classList.toggle('on', j === 0); c.classList.remove('past'); }); viss.forEach((v) => v.classList.remove('on')); knob.style.transform = 'none'; gos.forEach((g, j) => { g.style.color = j ? '#17141F' : '#FFFFFF'; }); return; }   // before the section is in: the first headline is already in place (it scrolls in pinned), only the card waits to build   // off screen: reset, so the build plays again when it comes back in
+              copies.forEach((c, j) => { c.classList.toggle('on', j === i); c.classList.toggle('past', j < i); });
+              viss.forEach((v, j) => v.classList.toggle('on', j === i));
+              knob.style.transform = 'translateY(' + (i * 80 / W * 100) + 'cqw)'; gos.forEach((g, j) => { g.style.color = j === i ? '#FFFFFF' : '#17141F'; });
+              const me = i; setTimeout(() => { if (act === me) viss[me].querySelectorAll('[data-count]').forEach(count); }, 750); };
+            setStep(-1);
+            const place = () => { const y = curY() - ft.top, span = ft.h - VH, off = Math.max(0, Math.min(span, y));
+              pin.style.top = (off / ft.h * 100) + '%';
+              const idx = !seen2 || y < -VH * 0.4 ? -1 : Math.max(0, Math.min(n - 1, Math.floor(y / ft.stepH)));   // the first step builds once the section is well into the frame
+              setStep(idx);
+              // sticky first headline: it starts level with the top of the card and travels down with the scroll to land bottom aligned; later steps just appear at the bottom
+              const k = Math.max(0, Math.min(1, (y - Math.max(0, idx) * ft.stepH) / (ft.stepH * 0.8))), colH = copyCol.clientHeight;
+              copies.forEach((c, j) => { const room = Math.max(0, colH - c.offsetHeight), a = Math.max(0, idx);
+                c.style.bottom = (j === 0 && a === 0 ? room * (1 - k) : 0) + 'px'; });
+              requestAnimationFrame(place); };
+            requestAnimationFrame(place); }
+          var secs = pg.sections.map(([src]) => { const im = document.createElement('img'); im.src = 'assets/case-study/' + src; im.alt = ''; im.loading = 'lazy'; im.decoding = 'async';
+            im.style.cssText = 'display:block;width:100%;height:auto;max-width:none;' + (calm ? '' : 'opacity:0;transform:translateY(60px);transition:opacity .9s ease, transform 1.1s cubic-bezier(0.2, 0.7, 0.2, 1);will-change:opacity,transform;');
+            col.appendChild(im); return im; });
+          if (pg.introEl) secs.push(pg.introEl);
+          if (!calm) { const sio = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.style.opacity = '1'; e.target.style.transform = 'none'; } }), { root: split ? view2 : wrap, threshold: 0.08, rootMargin: '0px 0px -8% 0px' });
+            secs.forEach((im) => sio.observe(im)); }
+          side.appendChild(col); track.appendChild(side); pageH = pg.h;
+          // sticky side nav: the feature sections' left menu stays in view while the frame scrolls through them
+          if (pg.sticky) { const st = pg.sticky, nav = document.createElement('img');
+            nav.src = 'assets/case-study/' + st.src; nav.alt = ''; nav.style.cssText = 'position:absolute;display:block;max-width:none;left:' + (st.x / 2014 * 100) + '%;width:' + (st.w / 2014 * 100) + '%;top:' + (st.y / pg.h * 100) + '%;box-shadow:0 -1px 0 #EFEFEF;';
+            col.appendChild(nav);
+            const pageTop = H + bh, place = () => { const y = curY() - pageTop + st.gap; const t = Math.max(st.y, Math.min(st.end - st.h, y)); nav.style.top = (t / pg.h * 100) + '%'; requestAnimationFrame(place); };
+            requestAnimationFrame(place); }
+        }
+        // Auto scroll-through, with internal scrolling: wheel / trackpad / touch inside the frame takes over (the auto play pauses),
+        // and the auto play then stays stopped. At either end the page itself scrolls on as normal.
+        const ease = 'transform 1.6s cubic-bezier(0.65, 0, 0.25, 1)', UNIT = split ? TH : H, maxY = UNIT - VH + (split ? 0 : bh + pageH), SPEED = 230; // image px per second
+        let timers = [], userAt = 0, taken = false;
+        const later = (fn, ms) => { timers.push(setTimeout(() => { if (!taken) fn(); }, ms)); };
+        const stop = () => { timers.forEach(clearTimeout); timers = []; };
+        const to = (y, tr) => { track.style.transition = tr; track.style.transform = 'translateY(-' + (y / UNIT * 100) + '%)'; };
+        const curY = () => { const m = new DOMMatrixReadOnly(getComputedStyle(track).transform); return Math.max(0, Math.min(maxY, -m.m42 / (track.clientHeight || 1) * UNIT)); };
+        const restart = () => { track.style.transition = 'opacity .6s ease'; track.style.opacity = '0';
+          later(() => { to(0, 'none'); if (typeof secs !== 'undefined' && !calm) secs.forEach((im) => { im.style.transition = 'none'; im.style.opacity = '0'; im.style.transform = 'translateY(60px)'; void im.offsetWidth; im.style.transition = 'opacity .9s ease, transform 1.1s cubic-bezier(0.2, 0.7, 0.2, 1)'; }); void track.offsetWidth; track.style.transition = 'opacity .8s ease'; track.style.opacity = '1'; later(loop, cfg.logos.again || 6000); }, 700); };
+        const run = (from) => { if (!pageH) return; const f = pg && pg.feature;
+          if (f && f.top != null) { const n = f.steps.length, d0 = Math.max(0.5, (f.top - from) / SPEED); to(f.top, 'transform ' + d0.toFixed(2) + 's linear');   // glide to the pinned feature, then pause on each step
+            const glide = 'transform 2.6s cubic-bezier(0.45, 0, 0.25, 1)';   // the first headline rides down to the bottom; each later step eases in and holds
+            let t = d0 * 1000 + 600; for (let i = 0; i < n; i++) { const y0 = f.top + i * f.stepH, y1 = y0 + f.stepH * 0.85; if (i) { later(() => to(y1, ease), t); t += 1600 + 3600; continue; } later(() => to(y1, glide), t); t += 2600 + 2800; }
+            later(restart, t + 600); return; }
+          const dur = Math.max(0.5, (maxY - from) / SPEED); to(maxY, 'transform ' + dur.toFixed(2) + 's linear'); later(restart, dur * 1000 + 2500); };
+        const loop = () => { to(bh, ease); later(() => run(bh), 4600); };
+        const take = (dy) => {                       // returns true when the frame used the scroll
+          const y = curY(), ny = Math.max(0, Math.min(maxY, y + dy));
+          if (ny === y && ((dy < 0 && y <= 0) || (dy > 0 && y >= maxY))) return false;
+          stop(); track.style.opacity = '1'; to(ny, 'none'); userAt = Date.now(); taken = true;   // once you scroll it yourself, the auto play stays off
+          return true;
+        };
+        const unit = () => UNIT / (track.clientHeight || 1); // image px per screen px
+        const port = split ? view2 : wrap;
+        port.addEventListener('wheel', (e) => { if (!scrolled) return; if (take(e.deltaY * unit())) e.preventDefault(); }, { passive: false });
+        let ty0 = null;
+        port.addEventListener('touchstart', (e) => { ty0 = e.touches[0].clientY; }, { passive: true });
+        port.addEventListener('touchmove', (e) => { if (!scrolled || ty0 == null) return; const y = e.touches[0].clientY, dy = ty0 - y; ty0 = y; if (take(dy * unit())) e.preventDefault(); }, { passive: false });
+        if (split) { scrolled = true; new IntersectionObserver((es, io) => es.forEach((e) => { if (e.isIntersecting) { io.disconnect(); seen2 = true; if (!calm) later(() => run(0), 1400); } }), { threshold: 0.35 }).observe(view2); }
+        scrollPage = split ? () => {} : () => { if (scrolled) return; scrolled = true; later(loop, cfg.logos.after); };
+      }
+      if (calm) return;
+      // Play once the shot's top is a little way up the screen (or already scrolled past), checked on scroll,
+      // resize and an observer, so the layers can never be left hidden
+      let done = false;
+      const show = () => { if (done) return; done = true; riseAt(true, 1.84 /* 15% slower than 1.6s */); mountPanel(); scrollPage(); layers.forEach((l) => { l.style.opacity = '1'; l.style.transform = 'none'; l.style.filter = 'none'; });
+        window.removeEventListener('scroll', check); window.removeEventListener('resize', check); io.disconnect(); clearInterval(tick); };
+      const check = () => { if (performance.now() - mountT < (cfg.startAfter || 0)) return; const r = (wrap.offsetHeight ? wrap : (wrap.closest('figure') || wrap.parentNode)).getBoundingClientRect(); if (r.height && r.top < window.innerHeight * 0.85) show(); };
+      const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) check(); }), { threshold: [0, 0.1, 0.3, 0.6] });
+      io.observe(wrap); window.addEventListener('scroll', check, { passive: true }); window.addEventListener('resize', check);
+      const tick = setInterval(check, 500); check();
+    }));
+    wireHomeLayers(); setTimeout(wireHomeLayers, 600); setTimeout(wireHomeLayers, 2000);
+    // Agent walkthrough (replaces the old screen recording): the live hero-style panel on a 3D stage. It loads in tilted and out of focus,
+    // then a camera walks through each tab: close on the chat as the question types, across to the board as it builds, then pulls back.
+    const wireWalk = () => document.querySelectorAll('[data-mp-walk]').forEach((stage) => {
+      if (stage._wired || !stage.clientWidth) return; stage._wired = true;
+      const calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const PW = 1435, E = 'cubic-bezier(0.45, 0, 0.2, 1)';   // long, soft camera moves
+      stage.style.cssText += ';position:relative;overflow:hidden;perspective:2000px;perspective-origin:50% 45%;background:#E0D9FF url(\'assets/case-study/mixpanel-spot-bg-violet.webp\') center / cover no-repeat;';   // same backdrop as the product spots tile below
+      const COLS = [58, 74, 90, 68, 96, 82, 100, 72, 88, 64, 80, 60];
+      stage.innerHTML = ''
+        + '<div data-walk-glow aria-hidden="true" style="position:absolute;left:15%;right:15%;top:12%;height:70%;border-radius:50%;display:none;opacity:0;"></div>'
+        + '<div data-walk-cam style="position:absolute;left:50%;top:50%;width:' + PW + 'px;transform-origin:50% 50%;will-change:transform,filter,opacity;pointer-events:none;opacity:0;filter:blur(10px);border-radius:16px;box-shadow:0 70px 140px rgba(45,20,130,0.38),0 12px 30px rgba(45,20,130,0.18);"><div data-walk-host style="position:relative;width:' + PW + 'px;text-align:left;"></div></div>'
+        // depth of field: everything away from the focus point (always the middle of the stage) goes soft
+        + '<div data-walk-dof aria-hidden="true" style="position:absolute;inset:0;pointer-events:none;-webkit-backdrop-filter:blur(1.6px);backdrop-filter:blur(1.6px);-webkit-mask-image:radial-gradient(ellipse 54% 60% at 50% 50%,transparent 74%,#000 100%);mask-image:radial-gradient(ellipse 54% 60% at 50% 50%,transparent 74%,#000 100%);opacity:1;transition:opacity 1.8s ease;"></div>'
+        + '<div aria-hidden="true" style="position:absolute;inset:0;pointer-events:none;background:none;"></div>';
+      const cam = stage.querySelector('[data-walk-cam]'), host = stage.querySelector('[data-walk-host]'), dof = stage.querySelector('[data-walk-dof]'), glow = stage.querySelector('[data-walk-glow]');
+      let pc = null, cur = null, started = false;
+      // TEMPORARY review controls (Alex, 2026-11-22: pause to screenshot; remove for the final build). Everything in the walkthrough runs on this
+      // clock, so Pause really freezes it: the camera, the chat typing, the builds and the count-ups all stop and carry on from the same frame.
+      let paused = false, vt = 0, q = [], lastT = 0; const vnow = () => vt, vlater = (fn, ms) => { q.push({ fn, t: vt + ms }); };
+      let inView = false; const running = () => !paused && inView;
+      const clock = (now) => { if (lastT && running()) { vt += Math.min(100, now - lastT); const due = q.filter((x) => x.t <= vt); q = q.filter((x) => x.t > vt); due.forEach((x) => x.fn()); } lastT = now; requestAnimationFrame(clock); };
+      requestAnimationFrame(clock);
+      const anims = () => (stage.getAnimations ? stage.getAnimations({ subtree: true }) : []);
+      const bar = document.createElement('div'); bar.setAttribute('data-walk-controls', '');
+      bar.style.cssText = 'position:absolute;left:12px;bottom:12px;z-index:20;display:flex;gap:6px;font-family:Inter,sans-serif;';
+      const btn = (label) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.style.cssText = 'padding:8px 12px;border:0;border-radius:6px;background:rgba(23,20,31,0.82);color:#FFFFFF;font:500 12px/1 Inter,sans-serif;letter-spacing:0.02em;cursor:pointer;'; bar.appendChild(b); return b; };
+      const bPause = btn('Pause'), bRestart = btn('Restart');
+      const syncRun = () => { const go = running(); anims().forEach((a) => { try { if (!go) a.pause(); else if (a.playState === 'paused') a.play(); } catch (e) {} }); };
+      const setPaused = (v) => { paused = v; bPause.textContent = v ? 'Play' : 'Pause'; syncRun(); if (0) anims().forEach((a) => { try { if (v) a.pause(); else if (a.playState === 'paused') a.play(); } catch (e) {} }); };
+      bPause.addEventListener('click', () => { if (pc) setPaused(!paused); });
+      bRestart.addEventListener('click', () => { if (!pc) return; q = []; setPaused(false); play(); });
+      // review controls removed (Alex, 2026-11-22); the pausable clock stays, so the walkthrough still holds while it is off screen
+      // a shot: focus point on the panel (0..1), zoom, tilt, and how strong the depth of field is
+      const shot = (s, dur) => { const prev = cur; cur = s; const base = stage.clientWidth * 0.8 / PW, ph = host.offsetHeight || 790;
+        if (false && prev && dur && typeof lightOn === 'function') { const dy = s.ry - prev.ry, dx = s.rx - prev.rx; if (Math.abs(dy) + Math.abs(dx) >= 0.8) vlater(() => lightOn(s, dy !== 0 ? Math.sign(dy) : Math.sign(dx), Math.max(1400, dur * 650)), dur * 350); }
+        cam.style.transition = dur ? 'transform ' + dur + 's ' + E + ', opacity 1.2s ease, filter ' + Math.min(dur, 1.8) + 's ease' : 'none';
+        cam.style.transform = 'translate(-50%,-50%) translateY(' + (s.dy || 0) + 'px) scale(' + (base * s.z).toFixed(4) + ') rotateX(' + s.rx + 'deg) rotateY(' + s.ry + 'deg) translate(' + ((0.5 - s.fx) * PW).toFixed(1) + 'px,' + ((0.5 - s.fy) * ph).toFixed(1) + 'px)';
+        cam.style.opacity = s.o == null ? '1' : s.o; cam.style.filter = s.blur ? 'blur(' + s.blur + 'px)' : 'none'; dof.style.opacity = s.dof == null ? '1' : s.dof; };
+      const START = { fx: 0.5, fy: 0.5, z: 0.9, rx: 10, ry: -14, dy: 40, o: 0, blur: 8, dof: 0.5 };
+      const WIDE = { fx: 0.5, fy: 0.5, z: 1, rx: 6, ry: -10, dof: 0.25 };   // the angled view the whole piece is held at
+      // a few key areas only (Alex, 2026-11-22): the build, the chart callout, the tab press, the stat cards. Same angle throughout.
+      const PUSH = { fx: 0.53, fy: 0.47, z: 1.12, rx: 6, ry: -10, dof: 0.3 }, CHART = { fx: 0.66, fy: 0.38, z: 1.45, rx: 5, ry: -9, dof: 0.6 },
+        PILL = { fx: 0.78, fy: 0.15, z: 1.45, rx: 4, ry: -8, dof: 0.6 }, CARDS = { fx: 0.60, fy: 0.80, z: 1.42, rx: 6, ry: -9, dof: 0.6 };
+      let ti = 0, timers = [];
+      // the product assembles piece by piece: first the shell (rail icons, chat, title, tabs, board), then every card and chart on each board
+      const IN = 'cubic-bezier(0.2, 0.7, 0.2, 1)'; let pieces = [];
+      if (!document.getElementById('mp-walk-kf')) { const st = document.createElement('style'); st.id = 'mp-walk-kf'; st.textContent = '@keyframes mpWalkPop{from{opacity:0;transform:scale(.55)}to{opacity:1;transform:none}}@keyframes mpWalkIn{from{opacity:0;transform:translateY(-30px) scale(1.04);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}@keyframes mpWalkWipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}@keyframes mpWalkGrow{from{transform:scaleY(0)}to{transform:scaleY(1)}}@keyframes mpWalkShim{from{transform:translateX(-120%) skewX(-12deg)}to{transform:translateX(300%) skewX(-12deg)}}'; document.head.appendChild(st); }
+      const stagger = () => { const q = (x) => host.querySelector(x), rail = q('[data-acp="rail"]'), head = q('[data-acp="head"]'), right = head && head.parentElement, chat = right && right.previousElementSibling;
+        pieces = [].concat(rail ? [...rail.children] : [], chat && chat !== rail ? [chat] : [], q('[data-acp="eyebrow"]') || [], q('[data-acp="title"]') || [], q('[data-acp="htabs"]') || [], head ? [head.nextElementSibling] : []).filter(Boolean);
+        pieces.forEach((el) => { el.style.opacity = '0'; el.style.transform = 'translateY(-34px) scale(1.04)'; el.style.filter = 'blur(4px)'; });   // pieces fall into place from just above
+        const show0 = pc.show.bind(pc);   // each board's cards and charts come in one at a time, in reading order
+        pc.show = (key, on) => {
+          // on the AI board the callout waits for the line to reach it (the walkthrough releases it, see onDash)
+          if (key === 'calloutOn' && on && pc.state.activeTab === 'ai' && !pc._calloutGo) return;
+          show0(key, on);
+          if (key === 'calloutOn' && on) pc.ifs(key).forEach((r) => r.querySelectorAll('div').forEach((el, j) => { if (/border-radius:8px;background:#7856FF/.test(el.getAttribute('style') || '')) el.style.animation = 'mpWalkPop .55s cubic-bezier(.34,1.5,.5,1) both';
+            else if (/background:#17141F/.test(el.getAttribute('style') || '') && /popIn/.test(el.style.animation)) { el.style.transformOrigin = '0% 50%'; el.style.animation = 'mpWalkPop .6s cubic-bezier(.34,1.35,.5,1) .22s both'; } }));
+          if (!on || key.indexOf('showDash') !== 0) return;
+          const ai = key === 'showDashAi';
+          pc.ifs(key).forEach((root) => { let i = 0; root.querySelectorAll('[style*="animation"]').forEach((el) => { if (!/enterUp|popIn|fadeIn/.test(el.style.animationName || el.style.animation)) return;
+            if (el.closest('acp-if[data-k="calloutOn"]')) return;
+            if (el.tagName.toLowerCase() === 'path') { el.style.animation = 'fadeIn 1.8s ease ' + (ai ? 2.4 : 1.2) + 's both'; return; }   // the area under a line fills in behind it
+            el.style.animation = 'mpWalkIn 1s ' + IN + ' ' + (0.15 + i++ * 0.16).toFixed(2) + 's both'; });
+            // charts load in: lines and areas wipe across, bars grow from the baseline
+            root.querySelectorAll('svg').forEach((sv) => { if (sv.clientWidth < 200) return; const line = sv.querySelector('path[style*="drawLine"]');
+              if (line) { line.style.animation = 'drawLine ' + (ai ? 3.4 : 2.4) + 's cubic-bezier(0.45, 0, 0.55, 1) ' + (ai ? 1.0 : 0.6) + 's both'; return; }   // the line draws itself across the chart
+              sv.style.animation = 'mpWalkWipe 2.4s ' + IN + ' .7s both'; });
+            let b = 0; root.querySelectorAll('div[style*="height"]').forEach((el) => { const h = el.style.height, par = el.parentElement; if (!/%$/.test(h) || !par || !/flex-end/.test(par.style.alignItems + par.style.cssText) || el.children.length > 1) return;
+              el.style.transformOrigin = '50% 100%'; el.style.animation = 'mpWalkGrow 1.3s ' + IN + ' ' + ((ai ? 6.6 : 0.9) + b++ * 0.05).toFixed(2) + 's both'; });   // on the AI board the bars wait for the camera
+            // numbers count up to their value
+            root.querySelectorAll('div,span').forEach((el) => { if (el.children.length || el._cnt) return; const m = /^([$+\u2212-]?)(\d[\d,]*)(\.\d+)?([KM%]?)$/.exec((el.textContent || '').trim()); if (!m || parseFloat(getComputedStyle(el).fontSize) < 17) return;
+              const to = parseFloat((m[2] + (m[3] || '')).replace(/,/g, '')), dec = m[3] ? m[3].length - 1 : 0, comma = m[2].indexOf(',') > 0, fin = el.textContent, box = (root.firstElementChild || root), low = ai && el.offsetTop + (el.offsetParent ? el.offsetParent.offsetTop : 0) > (box.offsetHeight || 700) * 0.45, t0 = vnow() + (low ? 6800 : 900); el._cnt = 1;
+              const fmt = (v) => m[1] + (comma ? Math.round(v).toLocaleString('en-US') : v.toFixed(dec)) + m[4]; el.textContent = fmt(0);
+              const tick = () => { const k = Math.max(0, Math.min(1, (vnow() - t0) / 2400)), e = 1 - Math.pow(1 - k, 3); if (k >= 1) { el.textContent = fin; el._cnt = 0; return; } el.textContent = fmt(to * e); requestAnimationFrame(tick); };
+              requestAnimationFrame(tick); }); }); if (onDash) onDash(key); }; };
+      const build = () => pieces.forEach((el, i) => vlater(() => { el.style.transition = 'opacity .9s ease, transform 1.2s ' + IN + ', filter .9s ease'; el.style.opacity = '1'; el.style.transform = 'none'; el.style.filter = 'none';
+        vlater(() => { el.style.transition = ''; el.style.transform = ''; el.style.filter = ''; }, 1400); }, 600 + i * 220));
+      const later = (fn, ms) => vlater(fn, ms);
+      const hush = () => { pc.state.paused = true; if (pc._autoTimer) clearTimeout(pc._autoTimer); };
+      // light: one soft pass across the AI callout, once, as the camera settles on it. Drawn inside the card so it sits exactly on it.
+      const lightCallout = () => { const el = [...host.querySelectorAll('div')].find((d) => !d.closest('[data-walk-snap]') && /background:#17141F/.test(d.getAttribute('style') || '') && /Trending down/.test(d.textContent)); if (!el) return;
+        const o = document.createElement('i'); o.setAttribute('aria-hidden', 'true'); o.style.cssText = 'position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none;';
+        if (getComputedStyle(el).position === 'static') el.style.position = 'relative';
+        o.innerHTML = '<i style="position:absolute;top:-40%;bottom:-40%;left:0;width:55%;background:linear-gradient(100deg,rgba(255,255,255,0) 0%,rgba(255,255,255,0.09) 38%,rgba(255,255,255,0.2) 50%,rgba(255,255,255,0.09) 62%,rgba(255,255,255,0) 100%);"></i>';
+        el.appendChild(o); const an = o.firstElementChild.animate([{ transform: 'translateX(-130%) skewX(-16deg)', opacity: 0 }, { opacity: 1, offset: 0.25 }, { opacity: 1, offset: 0.75 }, { transform: 'translateX(260%) skewX(-16deg)', opacity: 0 }], { duration: 1800, easing: 'cubic-bezier(0.45, 0, 0.2, 1)', fill: 'both' });
+        if (paused) an.pause(); vlater(() => o.remove(), 2400); };
+      const lightOn = null;
+      // the Analytics tab is pressed: it dips, light crosses the pill, and the board changes underneath
+      // the tab pill: a dark knob slides from Mixpanel AI to Analytics with a slight bounce, the labels swap colour as it passes
+      const slidePill = () => { const pill = host.querySelector('[data-acp="htabs"]'), from = host.querySelector('[data-htab="ai"]'), to = host.querySelector('[data-htab="analytics"]'); if (!pill || !from || !to) return;
+        if (getComputedStyle(pill).position === 'static') pill.style.position = 'relative';
+        let knob = pill.querySelector('[data-walk-knob]'); if (!knob) { knob = document.createElement('i'); knob.setAttribute('data-walk-knob', ''); knob.setAttribute('aria-hidden', 'true'); pill.insertBefore(knob, pill.firstChild); }
+        knob.style.cssText = 'position:absolute;z-index:0;display:block;border-radius:999px;background:#17141F;pointer-events:none;top:' + from.offsetTop + 'px;height:' + from.offsetHeight + 'px;left:' + from.offsetLeft + 'px;width:' + from.offsetWidth + 'px;';
+        pill.querySelectorAll('[data-htab]').forEach((el) => { el.style.zIndex = '1'; el.style.transition = 'none'; el.style.background = 'transparent'; });   // the knob is the only dark shape, so nothing trails behind it
+        const E2 = 'cubic-bezier(0.34, 1.5, 0.55, 1)', D = 700;
+        const an = knob.animate([{ left: from.offsetLeft + 'px', width: from.offsetWidth + 'px' }, { left: to.offsetLeft + 'px', width: to.offsetWidth + 'px' }], { duration: D, easing: E2, fill: 'forwards' });
+        const fc = from.animate([{ color: '#FFFFFF' }, { color: '#6E6880' }], { duration: D * 0.45, easing: 'ease', fill: 'forwards' });
+        const tc = to.animate([{ color: '#6E6880' }, { color: '#FFFFFF' }], { duration: D * 0.5, delay: D * 0.25, easing: 'ease', fill: 'forwards' });
+        if (paused) [an, fc, tc].forEach((x) => x.pause()); };
+      const unPill = () => host.querySelectorAll('[data-walk-knob]').forEach((k) => { k.getAnimations().forEach((a) => a.cancel()); k.remove(); host.querySelectorAll('[data-htab]').forEach((el) => el.getAnimations().forEach((a) => a.cancel())); });
+      const press = () => { const tab = host.querySelector('[data-htab="analytics"]'); if (tab) { slidePill(); }
+        const head = host.querySelector('[data-acp="head"]'), boardEl = head && head.nextElementSibling, chatEl = head && head.parentElement.previousElementSibling, ttl = host.querySelector('[data-acp="title"]'), eb = host.querySelector('[data-acp="eyebrow"]');
+        // no blank moment: a still copy of the old board and chat sits on top and dissolves while the new ones build underneath
+        if (!document.getElementById('mp-walk-snap')) { const st = document.createElement('style'); st.id = 'mp-walk-snap'; st.textContent = '[data-walk-snap],[data-walk-snap] *{animation:none !important;transition:none !important}'; document.head.appendChild(st); }
+        const snap = (el) => { if (!el) return null; const o = document.createElement('div'); o.setAttribute('data-walk-snap', ''); o.setAttribute('aria-hidden', 'true');
+          o.style.cssText = 'position:absolute;inset:0;z-index:2;pointer-events:none;border-radius:inherit;overflow:hidden;background:' + (getComputedStyle(el).backgroundColor || 'transparent') + ';';
+          o.innerHTML = el.innerHTML.replace(/ (data-k|data-t|data-acp|data-htab|data-rail|data-pc|id)="/g, ' data-snap-$1="');   // the panel must not find (and re-toggle) anything inside the still copy
+          if (getComputedStyle(el).position === 'static') el.style.position = 'relative'; el.appendChild(o); return o; };
+        const snaps = [snap(boardEl), snap(chatEl)].filter(Boolean), words = [ttl, eb].filter(Boolean);
+        words.forEach((el) => { el.style.transition = 'opacity .3s ease'; el.style.opacity = '0'; });
+        vlater(() => { hush(); pc.props.speed = 5; pc.selectTab('analytics'); host.querySelectorAll('[data-htab]').forEach((el) => { el.style.background = 'transparent'; });
+          requestAnimationFrame(() => { words.forEach((el) => { el.style.transition = 'opacity .5s ease'; el.style.opacity = '1'; });
+            snaps.forEach((o) => { o.animate([{ opacity: 1, filter: 'blur(0px)' }, { opacity: 0, filter: 'blur(3px)' }], { duration: 1100, delay: 250, easing: 'ease', fill: 'forwards' }); vlater(() => o.remove(), 1500); }); }); }, 300); };
+      const LINE_A = { fx: 0.40, fy: 0.37, z: 1.62, rx: 5, ry: -7, dof: 0.65 }, LINE_B = { fx: 0.62, fy: 0.35, z: 1.66, rx: 5, ry: -10, dof: 0.65 }, BARS = { fx: 0.56, fy: 0.80, z: 1.4, rx: 6, ry: -9, dof: 0.6 };
+      let onDash = null;
+      const play = () => { hush(); pc._calloutGo = false; pc.props.speed = 1.2; pc.selectTab('ai');
+        shot(PUSH, 4);                                                                     // the chat and board frame land
+        onDash = (key) => { if (key !== 'showDashAi') return; onDash = null;                 // from here on, everything is timed from the board appearing
+          later(() => shot(LINE_A, 1.5), 150);                                             // in close on the start of the line
+          later(() => shot(LINE_B, 2.7), 1500);                                            // ride along with it as it draws
+          later(() => { pc._calloutGo = true; pc.show('calloutOn', true); }, 4700);         // once the line and its fill are in place: the dot pops on, then the callout opens
+          later(lightCallout, 5400);                                                       // one pass of light across the callout
+          later(() => shot(BARS, 2.6), 6200);                                              // down to the bars as they grow and the totals count
+          later(() => shot(PILL, 2.6), 10300);                                              // up to the tabs
+          later(press, 13000);
+          later(() => shot(CARDS, 3.4), 14000);                                            // the Analytics stat cards count up
+          later(() => shot(WIDE, 4.2), 20500);                                             // back out to the whole product
+          later(outro, 25300); }; };
+      // one full pass: the shell builds, then the board story plays (play), then everything falls away (outro) and it starts again
+      const intro = () => { onDash = null; unPill(); pc._seq = (pc._seq || 0) + 1; pc._calloutGo = false; pc.resetTransient(); pc.applyTab('ai');
+        host.querySelectorAll('[data-walk-snap]').forEach((o) => o.remove());
+        pieces.forEach((el) => { el.style.transition = 'none'; el.style.opacity = '0'; el.style.transform = 'translateY(-34px) scale(1.04)'; el.style.filter = 'blur(4px)'; });
+        shot(START, 0); void cam.offsetWidth; glow.style.opacity = '1';
+        later(() => shot(WIDE, 2.8), 60);   // load in: rises into the angled view and pulls into focus
+        build(); later(play, 3800); };
+      const outro = () => { onDash = null;
+        const all = [...pieces].reverse(); all.forEach((el, i) => vlater(() => { el.style.transition = 'opacity .6s ease, transform .8s cubic-bezier(0.5, 0, 0.75, 0), filter .6s ease'; el.style.opacity = '0'; el.style.transform = 'translateY(26px) scale(.98)'; el.style.filter = 'blur(4px)'; }, i * 60));
+        later(() => shot(START, 1.6), 300);
+        later(intro, 300 + all.length * 60 + 900); };
+      const begin = () => { if (started) return; started = true;
+        const m = () => { pc = window.mountMpAgentPanel(host, {}); hush(); if (!calm) stagger();
+          pc.sleep = (ms) => new Promise((r) => vlater(r, ms / (Number(pc.props.speed) || 1)));   // the panel's own timing runs on the same pausable clock
+          pc._seq = (pc._seq || 0) + 1; pc.resetTransient();   // the panel starts its own story the moment it mounts; cancel that, or everything shows once, then again when the walkthrough begins
+          if (calm) { shot({ fx: 0.5, fy: 0.5, z: 1.06, rx: 0, ry: 0, dof: 0 }, 0); pc.state.paused = false; pc.scheduleAuto(); return; }
+          intro(); };
+        if (window.mountMpAgentPanel) m(); else { const sc = document.createElement('script'); sc.src = 'assets/case-study/mp-agent-panel.js'; sc.onload = m; document.head.appendChild(sc); } };
+      new IntersectionObserver((es) => es.forEach((e) => { inView = e.isIntersecting; if (inView) begin(); syncRun(); }), { threshold: 0.3 }).observe(stage);
+      window.addEventListener('resize', () => { if (cur) shot(cur, 0); });
+    });
+    wireWalk(); setTimeout(wireWalk, 600); setTimeout(wireWalk, 2000);
+    // 'About' links under the tooling demos: open the tools' About explainer (sheps-about.js); copy keyed by data-mp-about
+    const MP_ABOUT = {
+      lp: { label: 'About the landing page builder', lines: [
+        "A Claude skill that builds on-brand Mixpanel landing pages from a short brief, straight from the Heliograph design system.",
+        "It assembles pages from the system's sections and tokens, and pulls images from an integrated brand library, so pages come out [ready to ship]."
+      ] },
+      abm: { label: 'About the ABM page builder', lines: [
+        "A Claude skill that tailors landing pages to key prospect accounts.",
+        "It reads the discovery call transcripts, then pairs the prospect's branding with Mixpanel's foundational brand for a [personalized page] per account."
+      ] },
+    };
+    const wireMpAbout = () => { if (!window.shepsAbout) return; document.querySelectorAll('[data-mp-about]').forEach((el) => {
+      const c = MP_ABOUT[el.dataset.mpAbout]; if (el._saWired || !c) return; el._saWired = true;
+      window.shepsAbout({ link: el, dark: false, label: c.label, lines: c.lines });
+    }); };
+    wireMpAbout(); setTimeout(wireMpAbout, 600); setTimeout(wireMpAbout, 2000);
+
+    // Product heroes (the flip tile): each page is rebuilt from layers cut out of its screenshot, so it loads in like the homepage hero —
+    // backdrop, nav, tag, a live two-line headline (one series across the four), subhead, buttons, then the device and each UI card.
+    const HERO = {"product":{"nav":[50,18,1850,74],"tag":[94,327,218,56],"sub":[94,564,812,80],"btn":[92,658,464,77],"backdrop":[928,68,1013,1050],"device":[1272,167,497,902],"product":[1427,547,402,297],"pins":[1447,387,197,192],"card0":[969,134,581,318,49,49,482,219],"card1":[1531,209,341,321,49,49,242,222],"card2":[1003,481,479,565,49,49,380,466],"_order":["backdrop","device","product","pins","card0","card1","card2"],"_with":[2]},"web":{"nav":[50,18,1850,74],"tag":[94,325,182,57],"sub":[92,562,762,80],"btn":[90,658,466,75],"backdrop":[868,68,1073,1050],"product":[1290,285,511,626],"extras":[1246,302,241,87],"card0":[959,203,341,323,49,49,242,224],"card1":[1541,203,389,439,49,49,290,340],"card2":[935,634,599,410,49,49,500,311],"_order":["backdrop","product","extras","card0","card1","card2"],"_with":[1,2]},"mobile":{"nav":[50,18,1850,74],"tag":[94,327,205,55],"sub":[94,639,877,79],"btn":[92,737,464,71],"backdrop":[938,68,1003,1050],"device":[1262,167,497,902],"product":[1295,345,411,416],"controls":[1362,717,357,212],"card0":[1136,146,335,318,49,49,236,219],"card1":[1494,196,433,487,49,49,334,388],"card2":[983,530,433,488,49,49,334,389],"_order":["backdrop","device","product","controls","card0","card1","card2"],"_with":[0,1,2]},"experiment":{"nav":[50,18,1850,74],"tag":[94,325,252,57],"sub":[94,563,660,80],"btn":[92,658,464,75],"backdrop":[778,68,1163,1060],"device":[1312,682,357,152],"product":[1185,210,666,551],"extras":[1122,532,727,137],"card0":[853,202,621,312,49,49,522,213],"card1":[819,767,1057,313,49,49,958,214],"_order":["backdrop","device","product","extras","card0","card1"],"_with":[0]}};
+    // what builds inside each card as it lands (card-relative px): grow = bars rise from the baseline, wipe = chart draws left to right,
+    // sweep = donut fills round, count = [x, y, w, h, final value, font px] the figure counts up
+    const HERO_FX = { product: { card0: { grow: [34, 28, 435, 161] }, card1: { count: [40, 78, 162, 62, '46.97', 56] }, card2: { wipe: [147, 145, 138, 290] } },
+      web: { card0: { count: [22, 70, 198, 62, '23,039', 54] }, card1: { sweep: [36, 102, 219, 216] }, card2: { grow: [41, 123, 435, 153] } },
+      mobile: { card0: { count: [38, 76, 160, 62, '46.97', 56] }, card1: { wipe: [109, 135, 154, 230] }, card2: { wipe: [38, 121, 288, 204] } },
+      experiment: { card0: { wipe: [154, 86, 354, 80] }, card1: { wipe: [603, 76, 353, 120] } } };
+    try { if (window.CSS && CSS.registerProperty) CSS.registerProperty({ name: '--hero-a', syntax: '<angle>', inherits: false, initialValue: '0deg' }); } catch (e) {}
+    const HERO_H1 = { product: ['Drive product growth', 'with real user insights'], web: ['Drive web conversion', 'from click to checkout'], mobile: ['Drive mobile retention', 'from install to loyal user'], experiment: ['Drive smarter tests', 'with every A/B result'] };
+    const wireHeroes = () => Object.keys(HERO).forEach((name) => document.querySelectorAll('img[src*="mixpanel-' + name + '.png"]').forEach((img) => {
+      if (img._hero || !img.parentNode) return; img._hero = true;
+      const calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const HW = 1941, HH = 1148, R = HERO[name], A = 'assets/case-study/mp-hero-' + name + '-', EZ = 'cubic-bezier(0.2, 0.7, 0.2, 1)';
+      const pct = (x, y, w, h) => 'left:' + (x / HW * 100) + '%;top:' + (y / HH * 100) + '%;width:' + (w / HW * 100) + '%;' + (h ? 'height:' + (h / HH * 100) + '%;' : '');
+      const st = document.createElement('div');
+      st.style.cssText = 'grid-area:1 / 1;align-self:end;position:relative;width:100%;aspect-ratio:' + HW + ' / ' + HH + ';container-type:inline-size;overflow:hidden;border-radius:8px 8px 0 0;opacity:0;transition:opacity .45s ease;pointer-events:none;';
+      const parts = [];   // [element, delay ms, rise px (in image units)]
+      const add = (el, delay, rise) => { el.setAttribute('data-hp', ''); st.appendChild(el); parts.push([el, delay, rise]); return el; };
+      const pic = (key, delay, rise, dy) => { const r = R[key]; if (!r) return; const el = document.createElement('img'); el.src = A + key + '.webp'; el.alt = ''; el.decoding = 'async';
+        el.style.cssText = 'position:absolute;display:block;max-width:none;' + pct(r[0], r[1] + (dy || 0), r[2], r[3]); return add(el, delay, rise); };
+      const plate = document.createElement('img'); plate.src = A + 'plate.webp'; plate.alt = ''; plate.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;-webkit-mask-image:linear-gradient(to top,#000 0%,#000 40%,transparent 60%,transparent 100%);mask-image:linear-gradient(to top,#000 0%,#000 40%,transparent 60%,transparent 100%);-webkit-mask-size:100% 250%;mask-size:100% 250%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;';   // the gradient reveals from the bottom up
+      const plateAt = (shown, dur) => { plate.style.transition = dur ? '-webkit-mask-position ' + dur + 's cubic-bezier(0.3, 0, 0.2, 1), mask-position ' + dur + 's cubic-bezier(0.3, 0, 0.2, 1)' : 'none'; const v = shown ? '0 100%' : '0 0'; plate.style.webkitMaskPosition = v; plate.style.maskPosition = v; };
+      plateAt(false, 0); st.appendChild(plate);
+      // the left column sits on one grid for all four pages: tag, two-line headline, subhead, buttons
+      const TAG_Y = 333, H1_Y = 394, SUB_Y = 570, BTN_Y = 664;
+      pic('nav', 0, -18);
+      pic('tag', 160, 30, TAG_Y - 6 - R.tag[1]);
+      HERO_H1[name].forEach((line, i) => { const h = document.createElement('div'); h.textContent = line;
+        h.style.cssText = 'position:absolute;left:' + (100 / HW * 100) + '%;top:' + ((H1_Y + i * 76) / HH * 100) + '%;white-space:nowrap;font-family:Garnett,"Helvetica Neue",Arial,sans-serif;font-weight:500;font-size:' + (72 / HW * 100) + 'cqw;line-height:' + (76 / 72) + ';letter-spacing:-0.025em;color:#1F2023;';
+        add(h, 280 + i * 110, 34); });
+      pic('sub', 520, 30, SUB_Y - 6 - R.sub[1]);
+      pic('btn', 640, 30, BTN_Y - 8 - R.btn[1]);
+      // the right side builds in layers, back to front: backdrop, device, product photo, small extras, then each card
+      const LAYER_AT = { device: [600, 46], product: [700, 60], backdrop: [780, 20], pins: [900, 30], extras: [900, 30], controls: [900, 30] };   // the faint far background never shows on its own: it settles in just behind the device and photo
+      R._order.filter((k) => !/^card/.test(k)).forEach((k) => { const [d, rise] = LAYER_AT[k] || [1000, 30]; pic(k, d, rise); });
+      const fx = [];   // [reset(), play(), delay ms]
+      for (let i = 0; R['card' + i]; i++) { const key = 'card' + i, r = R[key], ox = r[4] || 0, oy = r[5] || 0, F = HERO_FX[name][key] || {}, pair = R._with.indexOf(i), rest = [...Array(i).keys()].filter((j) => R._with.indexOf(j) < 0).length,
+        delay = pair >= 0 ? 720 + pair * 100 : 940 + rest * 200;   // a card that overlaps the photo arrives with it, so the photo's covered part is never seen   // a card piece carries its own shadow; ox / oy is where the card sits inside it
+        const box = document.createElement('div'); box.style.cssText = 'position:absolute;' + pct(r[0], r[1], r[2], r[3]);
+        const cp = (x, y, w, h) => 'position:absolute;left:' + ((x + ox) / r[2] * 100) + '%;top:' + ((y + oy) / r[3] * 100) + '%;width:' + (w / r[2] * 100) + '%;height:' + (h / r[3] * 100) + '%;';
+        const face = (x, y, w, h) => '<img src="' + A + key + '.webp" alt="" style="position:absolute;display:block;max-width:none;left:' + (-(x + ox) / w * 100) + '%;top:' + (-(y + oy) / h * 100) + '%;width:' + (r[2] / w * 100) + '%;height:' + (r[3] / h * 100) + '%;">';
+        box.innerHTML = '<img src="' + A + key + '.webp" alt="" style="position:absolute;inset:0;width:100%;height:100%;display:block;">';
+        const region = F.grow || F.wipe || F.sweep;
+        if (region && !calm) { const [x, y, w, h] = region, cover = document.createElement('div'), win = document.createElement('div');
+          cover.style.cssText = cp(x, y, w, h) + 'background:#FFFFFF;'; win.style.cssText = cp(x, y, w, h) + 'overflow:hidden;'; win.innerHTML = face(x, y, w, h); box.appendChild(cover); box.appendChild(win);
+          const off = F.grow ? 'inset(100% 0 0 0)' : 'inset(0 100% 0 0)', dur = F.grow ? 1.5 : 1.9;
+          if (F.sweep) { const mk = (v) => { const g = 'conic-gradient(from -90deg, #000 var(--hero-a), transparent 0)'; win.style.webkitMaskImage = g; win.style.maskImage = g; win.style.setProperty('--hero-a', v); };
+            fx.push([() => { win.style.transition = 'none'; mk('0deg'); }, () => { win.style.transition = '--hero-a 1.6s cubic-bezier(0.45, 0, 0.2, 1)'; mk('360deg'); }, delay + 60]); }
+          else fx.push([() => { win.style.transition = 'none'; win.style.clipPath = off; }, () => { win.style.transition = 'clip-path ' + dur + 's ' + EZ; win.style.clipPath = 'inset(0 0 0 0)'; }, delay + 60]); }
+        if (F.count && !calm) { const [x, y, w, h, fin, px] = F.count, cover = document.createElement('div'), win = document.createElement('div');
+          cover.style.cssText = cp(x, y, w, h) + 'background:#FFFFFF;display:flex;align-items:center;justify-content:center;overflow:hidden;white-space:nowrap;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-weight:700;letter-spacing:-0.045em;color:#1F2023;font-size:' + (px / HW * 100) + 'cqw;line-height:1;';
+          win.style.cssText = cp(x, y, w, h) + 'overflow:hidden;transition:opacity .35s ease;'; win.innerHTML = face(x, y, w, h); box.appendChild(cover); box.appendChild(win);
+          const to = parseFloat(fin.replace(/,/g, '')), dec = (fin.split('.')[1] || '').length, comma = fin.indexOf(',') > 0, fmt = (v) => comma ? Math.round(v).toLocaleString('en-US') : v.toFixed(dec); let run = 0;
+          fx.push([() => { run++; win.style.opacity = '0'; cover.textContent = fmt(0); }, () => { const me = run, t0 = performance.now();
+            const tick = (now) => { if (me !== run) return; const k = Math.min(1, (now - t0) / 1700), e = 1 - Math.pow(1 - k, 3); cover.textContent = fmt(to * e); if (k < 1) requestAnimationFrame(tick); else { win.style.opacity = '1'; setTimeout(() => { if (me === run) cover.textContent = ''; }, 400); } };   // lands on the real figure
+            requestAnimationFrame(tick); }, delay + 60]); }
+        box.setAttribute('data-hp-card', ''); add(box, delay, 60); }
+      img.parentNode.appendChild(st);
+      const hide = () => parts.forEach(([el, , rise]) => { el.style.transition = 'none'; el.style.opacity = '0'; el.style.transform = 'translateY(' + (rise / HW * 100) + 'cqw)' + (rise > 50 ? ' scale(.97)' : ''); el.style.filter = el.hasAttribute('data-hp-card') ? 'none' : 'blur(6px)'; });
+      const play = () => { hide(); plateAt(false, 0); void plate.offsetWidth; plateAt(true, 1.61 /* 15% slower than 1.4s */); fxT.forEach(clearTimeout); fx.forEach(([reset]) => reset()); void st.offsetWidth; fxT = fx.map(([, go, d]) => setTimeout(go, d)); parts.forEach(([el, delay]) => { el.style.transition = 'opacity .8s ease ' + delay + 'ms, transform 1.1s ' + EZ + ' ' + delay + 'ms, filter .8s ease ' + delay + 'ms'; el.style.opacity = '1'; el.style.transform = 'none'; el.style.filter = 'none'; }); };
+      let on = false, seen = false, fxT = [];
+      const sync = () => { const act = img.getAttribute('aria-hidden') !== 'true' && seen; if (act === on) return; on = act; st.style.opacity = act ? '1' : '0'; if (act) { if (calm) plateAt(true, 0); if (calm) parts.forEach(([el]) => { el.style.opacity = '1'; el.style.transform = 'none'; el.style.filter = 'none'; }); else play(); } };
+      if (!calm) { hide(); fx.forEach(([reset]) => reset()); }
+      new MutationObserver(sync).observe(img, { attributes: true, attributeFilter: ['aria-hidden', 'style'] });
+      new IntersectionObserver((es, io) => es.forEach((e) => { if (e.isIntersecting) { io.disconnect(); seen = true; sync(); } }), { threshold: 0.3 }).observe(st);
+    }));
+    wireHeroes(); setTimeout(wireHeroes, 600); setTimeout(wireHeroes, 2000);
     this.wireInView();
     setTimeout(() => document.querySelectorAll('video').forEach(v => { v.muted = true; v.play().catch(() => {}); }), 0);
     import('./reveal.js').then((m) => { const run = () => m.reveal("[data-screen-label]:not([data-screen-label=\"Hero\"]) > *:not(canvas), [data-reveal-group] > *, [data-reveal], nav[aria-label=\"Contents\"]"); run(); setTimeout(run, 600); setTimeout(run, 2000); }).catch(() => {});
@@ -319,7 +919,7 @@ class Component extends DCLogic {
   renderVals() {
     const a = this.state.active;
     const P = 'assets/case-study/placeholder.png';
-    const tile = (height, label, img, pad) => ({ height, label: label || '', img: img || '', alt: label || 'Case study image', pad: pad || (img ? '24px 2px 2px 24px' : '24px'), ratio: 'auto', bg: 'linear-gradient(180deg, #F5F2FF 0%, #E0D9FF 100%)', flip: false, embed: '', video: '', fill: '', fillSize: 'center top / cover', grow: '0 0 auto', minH: '0', shot: '', vid: '' });
+    const tile = (height, label, img, pad) => ({ height, label: label || '', img: img || '', alt: label || 'Case study image', pad: pad || (img ? '24px 2px 2px 24px' : '24px'), ratio: 'auto', bg: 'linear-gradient(180deg, #F5F2FF 0%, #E0D9FF 100%)', flip: false, embed: '', video: '', fill: '', fillSize: 'center top / cover', grow: '0 0 auto', minH: '0', shot: '', vid: '', about: '' });
     const flipPages = ['product', 'web', 'mobile', 'experiment'].map(n => 'assets/case-study/mixpanel-' + n + '.png?v=2');
     const flipBgs = ['linear-gradient(180deg, #F5F2FF 0%, #E0D9FF 100%)', 'linear-gradient(180deg, #FFF7F2 0%, #FFE3D9 100%)', 'linear-gradient(180deg, #EDF6FC 0%, #A4C7E0 100%), linear-gradient(0deg, #150040 1.44%, #472BA0 26.5%, #9074FF 46.18%, #FFD7CF 97.81%)', 'linear-gradient(180deg, #E9F6F0 0%, #B7D8C8 100%)'];
     const flipAlts = ['Product Analytics page', 'Web Analytics page', 'Mobile Analytics page', 'Experiment Analytics page'];
@@ -335,7 +935,7 @@ class Component extends DCLogic {
     const sections = [
       { id: 'audit', title: 'Audit', item: 'Mapping what was really in use', icon: icon('education'), body: "I began by consolidating the full body of go-to-market output and reviewing it with stakeholders in a series of working sessions, assessing what was performing, what had fallen out of date, and which qualities to strengthen. These sessions established a shared direction and defined clear goals for the engagement.", rows: [{ cols: [{ basis: '100%', tiles: [Object.assign(tile('auto', '', '', '0'), { ratio: '2126 / 1217', fillSize: 'center / cover', fill: 'assets/case-study/mixpanel-audit.webp', alt: 'Public audit of Mixpanel web pages in Figma' })] }] }] },
       { id: 'design', title: 'Design', item: 'One visual language for product and web', icon: icon('design-system'), body: "Working closely with core stakeholders at Mixpanel, I built a complete brand from the ground up, starting with a design system flexible enough to meet the needs of every team. I took a web-first approach, so teams could produce on-brand pages faster and with confidence. From that foundation, the same system now extends to a wider range of go-to-market assets, all while preserving the color and playfulness that define Mixpanel.", rows: [
-        { cols: [{ basis: '100%', tiles: [Object.assign(tile('auto', '', '', '0'), { shot: 'assets/case-study/mixpanel-home.webp', ratio: '2126 / 1196', bg: '#F5F2FF', alt: 'Mixpanel homepage' })] }] }, { cols: [{ basis: '100%', tiles: [Object.assign(tile('auto', '', '', '0'), { vid: 'assets/case-study/mixpanel-agent-chat.mp4', ratio: 'auto', bg: '#E0D9FF', alt: 'Agent chat walkthrough' })] }] }, { cols: [{ basis: '100%', tiles: [Object.assign(tile('496px', '', '', '32px'), { duo: true, bg: "url('assets/case-study/mixpanel-spot-bg-violet.webp') center / cover no-repeat", alt: 'Mixpanel AI and Metric trees product spots' })] }] }, flipRow, { cols: [{ basis: '100%', tiles: [Object.assign(tile('auto', '', '', '0'), { shot: 'assets/case-study/mixpanel-pricing.webp', ratio: '2126 / 1292', bg: '#F5F2FF', alt: 'Mixpanel pricing page' })] }] },
+        { cols: [{ basis: '100%', tiles: [Object.assign(tile('auto', '', '', '0'), { shot: 'assets/case-study/mixpanel-home.webp', ratio: '2126 / 1616', bg: '#F5F2FF', alt: 'Mixpanel homepage with the live agent chat panel' })] }] }, { cols: [{ basis: '100%', tiles: [Object.assign(tile('auto', '', '', '0'), { walk: true, ratio: 'auto', bg: '#E0D9FF', alt: 'Agent dashboard walkthrough' }   /* live walkthrough (Alex reverted from the rendered reel 2026-11-22; the reel is assets/case-study/mixpanel-walkthrough.mp4) */)] }] }, { cols: [{ basis: '100%', tiles: [Object.assign(tile('496px', '', '', '32px'), { duo: true, bg: "url('assets/case-study/mixpanel-spot-bg-violet.webp') center / cover no-repeat", alt: 'Mixpanel AI and Metric trees product spots' })] }] }, flipRow, { cols: [{ basis: '100%', tiles: [Object.assign(tile('auto', '', '', '0'), { shot: 'assets/case-study/mixpanel-pricing.webp', ratio: '2126 / 1292', bg: '#F5F2FF', alt: 'Mixpanel pricing page' })] }] },
       ] },
       { id: 'tokens', title: 'Token system', item: 'Raw values, mapped to purpose', icon: icon('services'), body: "As the design direction took shape, I began structuring it into a coherent system. I captured the raw values from the design work as primitive tokens: the colors, type sizes and spacing that define the brand, each named for what it is. As the component library came together, I mapped those primitives to semantic tokens that give each value a clear purpose. The result is a cascading system: because the foundation links directly to the product, a single change at the root flows through to every surface, keeping maintenance simple. Every decision is intentional, and structured so AI agents can apply it correctly.", rows: [
         { cols: [{ basis: '100%', tiles: [Object.assign(tile('auto', '', '', '0'), { video: 'assets/case-study/heliograph-primitives.mp4?v=2', ratio: 'auto', alt: 'Heliograph primitive tokens in Figma' })] }] }, stack('280.968px', '581.812px', Object.assign(tile('auto', '', '', '0'), { ratio: '1040 / 1150', grow: '1 1 auto', fillSize: 'left top / cover', fill: 'assets/case-study/mixpanel-type-colors.png', alt: 'Text color semantic tokens' }), [Object.assign(tile('auto', '', '', '0'), { grow: '1 1 0', minH: '240px', fill: 'assets/case-study/mixpanel-cards.png', alt: 'Cards semantic tokens' }), Object.assign(tile('auto', '', '', '0'), { grow: '1 1 0', minH: '240px', fill: 'assets/case-study/mixpanel-spacing.png', alt: 'Page and section stack spacing tokens' })], true),
@@ -348,7 +948,7 @@ class Component extends DCLogic {
         { cols: [{ basis: '100%', tiles: [Object.assign(tile('auto', '', '', '0'), { ratio: '2126 / 1164', fillSize: 'center / cover', fill: 'assets/case-study/mixpanel-agent-contract.webp', alt: 'Heliograph agent contract markdown file' })] }] },
       ] },
       { id: 'tooling', title: 'Tooling & skills', item: 'A system AI tools can read', icon: icon('education'), body: "I built a suite of AI tooling and resources so the team could put the system to work from day one. The agentic design system acts as the source of truth, letting the team capture the productivity gains of AI while producing work that is on brand and ready to ship. To get them started, I built a set of skills, including a landing page builder with an integrated image library, so marketing and design can ship pages independently, consistently and on brand. I also created an ABM tool that tailors those pages to key prospect accounts, drawing on discovery call transcripts and pairing custom branding with Mixpanel's foundational brand to create a personalized experience for each prospect.", rows: [
-        { cols: [{ basis: '100%', tiles: [Object.assign(tile('auto', '', '', '0'), { vid: 'assets/case-study/heliograph-lp-builder.mp4?v=2', ratio: 'auto', bg: '#E0D9FF', alt: 'LP page builder demo' })] }] }, { cols: [{ basis: '100%', tiles: [Object.assign(tile('auto', '', '', '0'), { shot: 'assets/case-study/agentic-index-page.png', ratio: '2126 / 1196', alt: 'Heliograph Agentic Design System index page' })] }] }, { cols: [{ basis: '100%', tiles: [Object.assign(tile('auto', '', '', '0'), { vid: 'assets/case-study/heliograph-abm-builder-v2.mp4', ratio: 'auto', bg: '#E0D9FF', alt: 'ABM page builder demo' })] }] },
+        { cols: [{ basis: '100%', tiles: [Object.assign(tile('auto', '', '', '0'), { vid: 'assets/case-study/heliograph-lp-builder.mp4?v=2', ratio: 'auto', bg: '#E0D9FF', alt: 'LP page builder demo', about: 'lp' })] }] }, { cols: [{ basis: '100%', tiles: [Object.assign(tile('auto', '', '', '0'), { shot: 'assets/case-study/agentic-index-page.png', ratio: '2126 / 1196', alt: 'Heliograph Agentic Design System index page' })] }] }, { cols: [{ basis: '100%', tiles: [Object.assign(tile('auto', '', '', '0'), { vid: 'assets/case-study/heliograph-abm-builder-v2.mp4', ratio: 'auto', bg: '#E0D9FF', alt: 'ABM page builder demo', about: 'abm' })] }] },
       ] },
     ];
     return {
