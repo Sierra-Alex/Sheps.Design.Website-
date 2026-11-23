@@ -4,3 +4,6 @@
 # motion reel working files and renders (finished videos are copied into assets/case-study/)
 mixpanel-reel/
 out/
+
+# handoff bundles (too big for GitHub)
+export/sheps-studio-handoff/

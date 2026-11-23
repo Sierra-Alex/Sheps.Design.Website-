@@ -46,13 +46,13 @@ body{margin:0;background:#F7F3F1;color:#6F6F6F;font-family:'Inter',sans-serif;fo
 a{color:#131313;}
 a:hover{color:#6F6F6F;}
 a:focus-visible,button:focus-visible{outline:2px solid #FDBB6F;outline-offset:2px;}
-::selection{background:#DEEB2C;color:#131313;}
+::selection{background:#D7E902;color:#131313;}
 @media (max-width:807px){nav[aria-label="Contents"]{display:none !important;}}
 @media (max-width:807px){figure:has(> [data-duo]){height:auto !important;}[data-duo]{flex:none !important;flex-direction:column;gap:16px !important;}[data-duo-spot]{flex:none !important;height:440px;transform:none !important;}}
 @media (max-width:420px){nav[aria-label="Main"] > div{gap:10px !important;}}
-/* Button colour (#DEEB2C fill, #E5EF56 hover). Remove this rule and the data-btn attributes to revert. */
-[data-btn]{background:#DEEB2C !important;color:#131313 !important;border-color:#DEEB2C !important;transition:background-color .2s ease,color .2s ease,opacity .2s ease !important}
-[data-btn]:hover,[data-btn]:focus-visible{background:#E5EF56 !important;color:#131313 !important;border-color:#E5EF56 !important}
+/* Button colour (#D7E902 fill, #DDEC2A hover). Remove this rule and the data-btn attributes to revert. */
+[data-btn]{background:#D7E902 !important;color:#131313 !important;border-color:#D7E902 !important;transition:background-color .2s ease,color .2s ease,opacity .2s ease !important}
+[data-btn]:hover,[data-btn]:focus-visible{background:#DDEC2A !important;color:#131313 !important;border-color:#DDEC2A !important}
 @media (max-width:807px){[data-hide-phone]{display:none !important;}}
 </style>
 <script src="./analytics.js"></script>
@@ -167,7 +167,7 @@ a:focus-visible,button:focus-visible{outline:2px solid #FDBB6F;outline-offset:2p
                           <video src="{{ t.vid }}" muted="{{ true }}" loop="{{ true }}" playsInline="{{ true }}" aria-label="{{ t.alt }}" style="display:block;flex:none;width:100%;height:auto;"></video>
                         </sc-if>
                         <sc-if value="{{ t.walk }}" hint-placeholder-val="{{ false }}">
-                          <div data-mp-walk="" role="img" aria-label="{{ t.alt }}" style="display:block;flex:none;width:100%;aspect-ratio:2126 / 1300;"></div>
+                          <div data-mp-walk="{{ t.walkId }}" role="img" aria-label="{{ t.alt }}" style="display:block;flex:none;width:100%;aspect-ratio:2126 / 1300;"></div>
                         </sc-if>
                         <sc-if value="{{ t.art }}" hint-placeholder-val="{{ false }}">
                           <div style="flex:1 1 0;min-height:0;display:flex;align-items:center;justify-content:center;">
@@ -342,7 +342,8 @@ class Component extends DCLogic {
       img.parentNode.insertBefore(wrap, img); wrap.appendChild(img);
       const orig = img.getAttribute('src'); img.loading = 'eager'; img.style.height = '100%';
       img.onerror = () => { img.onerror = null; img.src = orig; };
-      img.src = 'assets/case-study/' + cfg.plate;
+      img.src = 'assets/case-study/' + (cfg.alive && cfg.base ? cfg.base : cfg.plate);   // the first image it shows is the one it keeps (no plate-then-base swap)
+      const decoded = (el) => (el.decode ? el.decode() : Promise.resolve()).catch(() => {});
       // riseIn: the background gradient reveals from the bottom up when the frame comes into view (same as the product heroes)
       const riseAt = (shown, dur) => { if (!cfg.riseIn || calm) return; img.style.transition = dur ? '-webkit-mask-position ' + dur + 's cubic-bezier(0.3, 0, 0.2, 1), mask-position ' + dur + 's cubic-bezier(0.3, 0, 0.2, 1)' : 'none'; const v = shown ? '0 100%' : '0 0'; img.style.webkitMaskPosition = v; img.style.maskPosition = v; };
       if (cfg.riseIn && !calm) { const m = 'linear-gradient(to top,#000 0%,#000 40%,transparent 60%,transparent 100%)'; img.style.webkitMaskImage = m; img.style.maskImage = m; img.style.webkitMaskSize = '100% 250%'; img.style.maskSize = '100% 250%'; img.style.webkitMaskRepeat = 'no-repeat'; img.style.maskRepeat = 'no-repeat'; riseAt(false, 0); }
@@ -359,18 +360,18 @@ class Component extends DCLogic {
         if (cfg.base) {
           const lit = document.createElement('img'); lit.src = 'assets/case-study/' + cfg.plate; lit.alt = ''; lit.decoding = 'async'; lit.setAttribute('data-mp-alive', '');
           lit.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;max-width:none;object-fit:cover;animation:mpBreathe 16s ease-in-out infinite;will-change:transform, filter;';
-          fx.appendChild(lit); img.src = 'assets/case-study/' + cfg.base;
+          fx.appendChild(lit); fx._lit = lit;
         }
         fx.appendChild(glow); fx.appendChild(sweep); wrap.appendChild(fx);
         if (cfg.glowIn != null && !calm) {
           fx.style.opacity = '0'; fx.style.transition = 'opacity 1.2s ease';
-          setTimeout(() => { fx.style.opacity = '1'; }, Math.max(0, cfg.glowIn - (performance.now() - mountT)));
+          Promise.all([decoded(img), fx._lit ? decoded(fx._lit) : null]).then(() => setTimeout(() => { fx.style.opacity = '1'; }, Math.max(0, cfg.glowIn - (performance.now() - mountT))));   // glow only once its image is ready
         }
       }
       // plateIn: the gradient background fades (and settles) in on its own, just before the wordmark builds
       if (cfg.plateIn != null && !calm) {
         wrap.style.opacity = '0'; wrap.style.transform = 'scale(1.03)'; wrap.style.transition = 'opacity 0.98s ease, transform 1.35s cubic-bezier(0.2, 0.7, 0.2, 1)';
-        setTimeout(() => { wrap.style.opacity = '1'; wrap.style.transform = 'none'; }, Math.max(0, cfg.plateIn - (performance.now() - mountT)));
+        decoded(img).then(() => setTimeout(() => { wrap.style.opacity = '1'; wrap.style.transform = 'none'; }, Math.max(0, cfg.plateIn - (performance.now() - mountT))));   // background fades in only once it has decoded
       }
       const layers = cfg.layers.map(([src, x, y, w, h, delay]) => {
         const l = document.createElement('img'); l.src = 'assets/case-study/' + src; l.alt = ''; l.setAttribute('aria-hidden', 'true'); l.decoding = 'async';
@@ -665,18 +666,35 @@ class Component extends DCLogic {
     wireHomeLayers(); setTimeout(wireHomeLayers, 600); setTimeout(wireHomeLayers, 2000);
     // Agent walkthrough (replaces the old screen recording): the live hero-style panel on a 3D stage. It loads in tilted and out of focus,
     // then a camera walks through each tab: close on the chat as the question types, across to the board as it builds, then pulls back.
-    const wireWalk = () => document.querySelectorAll('[data-mp-walk]').forEach((stage) => {
+    // ---- Walkthrough COPY (v2): a straight duplicate of the walkthrough above, so it can be edited freely while the original stays put ----
+    const wireWalk2 = () => document.querySelectorAll('[data-mp-walk="v2"]').forEach((stage) => {
       if (stage._wired || !stage.clientWidth) return; stage._wired = true;
       const calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const PW = 1435, E = 'cubic-bezier(0.45, 0, 0.2, 1)';   // long, soft camera moves
-      stage.style.cssText += ';position:relative;overflow:hidden;perspective:2000px;perspective-origin:50% 45%;background:#E0D9FF url(\'assets/case-study/mixpanel-spot-bg-violet.webp\') center / cover no-repeat;';   // same backdrop as the product spots tile below
+      const PW = 1435, E = 'cubic-bezier(0.37, 0, 0.18, 1)';   // long, soft camera moves
+      stage.style.cssText += ';position:relative;overflow:hidden;perspective:2000px;perspective-origin:50% 45%;background:radial-gradient(ellipse 90% 80% at 50% 30%,#FFFFFF 0%,#FDF6F4 55%,#F7EEF2 100%);';   // base: the gradient's white glow, so the start and end read light   // CINEMATIC CUT (2026-11-22 brief): dark, empty scene to start
       const COLS = [58, 74, 90, 68, 96, 82, 100, 72, 88, 64, 80, 60];
+      // faceted planes: large angled shapes that slide and tilt into place first, light catching their edges (one accent: Mixpanel violet)
+      const RISE = 'linear-gradient(to top,#000 0%,#000 40%,transparent 60%,transparent 100%)';
+      const planeHTML = '<div data-walk-plane aria-hidden="true" style="position:absolute;inset:0;background:url(\'assets/case-study/mixpanel-spot-bg-violet.webp\') center / cover no-repeat;'
+        + '-webkit-mask-image:' + RISE + ';mask-image:' + RISE + ';-webkit-mask-size:100% 250%;mask-size:100% 250%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:0 0;mask-position:0 0;"></div>';
       stage.innerHTML = ''
+        + planeHTML
+        // faint volumetric haze from the key light, upper left
+        + '<div data-walk-haze aria-hidden="true" style="position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 70% 60% at 18% 8%,rgba(214,206,255,0.16),rgba(214,206,255,0) 60%),radial-gradient(ellipse 60% 50% at 85% 95%,rgba(120,86,255,0.10),rgba(120,86,255,0) 60%);opacity:0;transition:opacity 2s ease;"></div>'
+        + '<div aria-hidden="true" style="position:absolute;inset:0;pointer-events:none;background:none;"></div>'   // (vignette off on the light base)
         + '<div data-walk-glow aria-hidden="true" style="position:absolute;left:15%;right:15%;top:12%;height:70%;border-radius:50%;display:none;opacity:0;"></div>'
-        + '<div data-walk-cam style="position:absolute;left:50%;top:50%;width:' + PW + 'px;transform-origin:50% 50%;will-change:transform,filter,opacity;pointer-events:none;opacity:0;filter:blur(10px);border-radius:16px;box-shadow:0 70px 140px rgba(45,20,130,0.38),0 12px 30px rgba(45,20,130,0.18);"><div data-walk-host style="position:relative;width:' + PW + 'px;text-align:left;"></div></div>'
+        + '<div data-walk-cam style="position:absolute;left:50%;top:50%;width:' + PW + 'px;transform-origin:50% 50%;will-change:transform,filter,opacity;pointer-events:none;opacity:0;filter:blur(10px);border-radius:16px;box-shadow:0 70px 140px rgba(45,20,130,0.38),0 12px 30px rgba(45,20,130,0.18),0 0 0 1px rgba(255,255,255,0.35);"><div data-walk-host style="position:relative;width:' + PW + 'px;text-align:left;"></div>'
+        // glass: a soft reflection across the whole product from the key light, and a cool rim along its edge
+        + '<i aria-hidden="true" style="position:absolute;inset:0;border-radius:16px;pointer-events:none;z-index:5;background:linear-gradient(128deg,rgba(255,255,255,0.14) 0%,rgba(255,255,255,0.03) 22%,rgba(255,255,255,0) 40%);box-shadow:inset 0 1px 0 rgba(255,255,255,0.35),inset 0 0 0 1px rgba(160,180,255,0.18);"></i></div>'
         // depth of field: everything away from the focus point (always the middle of the stage) goes soft
-        + '<div data-walk-dof aria-hidden="true" style="position:absolute;inset:0;pointer-events:none;-webkit-backdrop-filter:blur(1.6px);backdrop-filter:blur(1.6px);-webkit-mask-image:radial-gradient(ellipse 54% 60% at 50% 50%,transparent 74%,#000 100%);mask-image:radial-gradient(ellipse 54% 60% at 50% 50%,transparent 74%,#000 100%);opacity:1;transition:opacity 1.8s ease;"></div>'
-        + '<div aria-hidden="true" style="position:absolute;inset:0;pointer-events:none;background:none;"></div>';
+        + '<div data-walk-dof aria-hidden="true" style="position:absolute;inset:0;pointer-events:none;-webkit-backdrop-filter:blur(1.3px);backdrop-filter:blur(1.3px);-webkit-mask-image:radial-gradient(ellipse 54% 60% at 50% 50%,transparent 72%,#000 100%);mask-image:radial-gradient(ellipse 54% 60% at 50% 50%,transparent 72%,#000 100%);opacity:1;transition:opacity 1.8s ease;"></div>'
+        ;
+      const planes = [...stage.querySelectorAll('[data-walk-plane]')], haze = stage.querySelector('[data-walk-haze]');
+      // the gradient fades in from the bottom up (the same mask reveal the product heroes use), and back down at the end
+      const buildPlanes = (on) => planes.forEach((el) => { const v = on ? '0 100%' : '0 0';
+        if (on) { el.style.transition = 'none'; el.style.webkitMaskPosition = '0 0'; el.style.maskPosition = '0 0'; void el.offsetWidth; }
+        el.style.transition = '-webkit-mask-position 2.2s cubic-bezier(0.3, 0, 0.2, 1), mask-position 2.2s cubic-bezier(0.3, 0, 0.2, 1)';
+        el.style.webkitMaskPosition = v; el.style.maskPosition = v; });
       const cam = stage.querySelector('[data-walk-cam]'), host = stage.querySelector('[data-walk-host]'), dof = stage.querySelector('[data-walk-dof]'), glow = stage.querySelector('[data-walk-glow]');
       let pc = null, cur = null, started = false;
       // TEMPORARY review controls (Alex, 2026-11-22: pause to screenshot; remove for the final build). Everything in the walkthrough runs on this
@@ -701,18 +719,18 @@ class Component extends DCLogic {
         cam.style.transition = dur ? 'transform ' + dur + 's ' + E + ', opacity 1.2s ease, filter ' + Math.min(dur, 1.8) + 's ease' : 'none';
         cam.style.transform = 'translate(-50%,-50%) translateY(' + (s.dy || 0) + 'px) scale(' + (base * s.z).toFixed(4) + ') rotateX(' + s.rx + 'deg) rotateY(' + s.ry + 'deg) translate(' + ((0.5 - s.fx) * PW).toFixed(1) + 'px,' + ((0.5 - s.fy) * ph).toFixed(1) + 'px)';
         cam.style.opacity = s.o == null ? '1' : s.o; cam.style.filter = s.blur ? 'blur(' + s.blur + 'px)' : 'none'; dof.style.opacity = s.dof == null ? '1' : s.dof; };
-      const START = { fx: 0.5, fy: 0.5, z: 0.9, rx: 10, ry: -14, dy: 40, o: 0, blur: 8, dof: 0.5 };
-      const WIDE = { fx: 0.5, fy: 0.5, z: 1, rx: 6, ry: -10, dof: 0.25 };   // the angled view the whole piece is held at
+      const START = { fx: 0.5, fy: 0.42, z: 0.86, rx: 14, ry: -18, dy: -60, o: 0, blur: 10, dof: 0.6 };
+      const WIDE = { fx: 0.5, fy: 0.5, z: 1, rx: 7, ry: -12, dof: 0.35 }, FINAL = { fx: 0.5, fy: 0.5, z: 0.98, rx: 0, ry: 0, dof: 0 };   // FINAL: the pull-back, sharp and centred   // the angled view the whole piece is held at
       // a few key areas only (Alex, 2026-11-22): the build, the chart callout, the tab press, the stat cards. Same angle throughout.
       const PUSH = { fx: 0.53, fy: 0.47, z: 1.12, rx: 6, ry: -10, dof: 0.3 }, CHART = { fx: 0.66, fy: 0.38, z: 1.45, rx: 5, ry: -9, dof: 0.6 },
         PILL = { fx: 0.78, fy: 0.15, z: 1.45, rx: 4, ry: -8, dof: 0.6 }, CARDS = { fx: 0.60, fy: 0.80, z: 1.42, rx: 6, ry: -9, dof: 0.6 };
       let ti = 0, timers = [];
       // the product assembles piece by piece: first the shell (rail icons, chat, title, tabs, board), then every card and chart on each board
       const IN = 'cubic-bezier(0.2, 0.7, 0.2, 1)'; let pieces = [];
-      if (!document.getElementById('mp-walk-kf')) { const st = document.createElement('style'); st.id = 'mp-walk-kf'; st.textContent = '@keyframes mpWalkPop{from{opacity:0;transform:scale(.55)}to{opacity:1;transform:none}}@keyframes mpWalkIn{from{opacity:0;transform:translateY(-30px) scale(1.04);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}@keyframes mpWalkWipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}@keyframes mpWalkGrow{from{transform:scaleY(0)}to{transform:scaleY(1)}}@keyframes mpWalkShim{from{transform:translateX(-120%) skewX(-12deg)}to{transform:translateX(300%) skewX(-12deg)}}'; document.head.appendChild(st); }
+      if (!document.getElementById('mp-walk-kf')) { const st = document.createElement('style'); st.id = 'mp-walk-kf'; st.textContent = '@keyframes mpWalkPop{from{opacity:0;transform:scale(.55)}to{opacity:1;transform:none}}@keyframes mpWalkIn{from{opacity:0;transform:translateY(-30px) scale(1.04);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}@keyframes mpWalkFade{from{opacity:0;transform:translateY(10px);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}@keyframes mpWalkDrop{0%{opacity:0;transform:translateY(-90px) scale(1.03);filter:blur(6px);box-shadow:0 0 0 rgba(0,0,0,0);animation-timing-function:cubic-bezier(0.55,0,0.85,0.35)}55%{opacity:1;transform:translateY(5px) scale(1);filter:none;box-shadow:0 2px 6px rgba(20,10,60,0.28);animation-timing-function:cubic-bezier(0.3,0,0.5,1)}75%{transform:translateY(-2px)}100%{opacity:1;transform:none;filter:none;box-shadow:0 0 0 rgba(0,0,0,0)}}@keyframes mpWalkWipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}@keyframes mpWalkGrow{from{transform:scaleY(0)}to{transform:scaleY(1)}}@keyframes mpWalkShim{from{transform:translateX(-120%) skewX(-12deg)}to{transform:translateX(300%) skewX(-12deg)}}'; document.head.appendChild(st); }
       const stagger = () => { const q = (x) => host.querySelector(x), rail = q('[data-acp="rail"]'), head = q('[data-acp="head"]'), right = head && head.parentElement, chat = right && right.previousElementSibling;
         pieces = [].concat(rail ? [...rail.children] : [], chat && chat !== rail ? [chat] : [], q('[data-acp="eyebrow"]') || [], q('[data-acp="title"]') || [], q('[data-acp="htabs"]') || [], head ? [head.nextElementSibling] : []).filter(Boolean);
-        pieces.forEach((el) => { el.style.opacity = '0'; el.style.transform = 'translateY(-34px) scale(1.04)'; el.style.filter = 'blur(4px)'; });   // pieces fall into place from just above
+        pieces.forEach((el) => { el.style.opacity = '0'; el.style.transform = 'translateY(-120px) scale(1.04)'; el.style.filter = 'blur(6px)'; });   // pieces drop in from well above
         const show0 = pc.show.bind(pc);   // each board's cards and charts come in one at a time, in reading order
         pc.show = (key, on) => {
           // on the AI board the callout waits for the line to reach it (the walkthrough releases it, see onDash)
@@ -720,26 +738,40 @@ class Component extends DCLogic {
           show0(key, on);
           if (key === 'calloutOn' && on) pc.ifs(key).forEach((r) => r.querySelectorAll('div').forEach((el, j) => { if (/border-radius:8px;background:#7856FF/.test(el.getAttribute('style') || '')) el.style.animation = 'mpWalkPop .55s cubic-bezier(.34,1.5,.5,1) both';
             else if (/background:#17141F/.test(el.getAttribute('style') || '') && /popIn/.test(el.style.animation)) { el.style.transformOrigin = '0% 50%'; el.style.animation = 'mpWalkPop .6s cubic-bezier(.34,1.35,.5,1) .22s both'; } }));
+          if (on && key.indexOf('showDash') === 0) pc.ifs(key).forEach((root) => root.querySelectorAll('div').forEach((g) => { const st = g.getAttribute('style') || '';
+            if (!/position:absolute/.test(st) || !/height:1px/.test(st) || !/background:#F4F4F4/i.test(st)) return;
+            g.parentElement.style.isolation = 'isolate'; g.style.zIndex = '-1'; }));   // grid lines paint under everything in their chart (bars, lines, popups), above the card's white
           if (!on || key.indexOf('showDash') !== 0) return;
           const ai = key === 'showDashAi';
           pc.ifs(key).forEach((root) => { let i = 0; root.querySelectorAll('[style*="animation"]').forEach((el) => { if (!/enterUp|popIn|fadeIn/.test(el.style.animationName || el.style.animation)) return;
             if (el.closest('acp-if[data-k="calloutOn"]')) return;
-            if (el.tagName.toLowerCase() === 'path') { el.style.animation = 'fadeIn 1.8s ease ' + (ai ? 2.4 : 1.2) + 's both'; return; }   // the area under a line fills in behind it
-            el.style.animation = 'mpWalkIn 1s ' + IN + ' ' + (0.15 + i++ * 0.16).toFixed(2) + 's both'; });
+            if (el.tagName.toLowerCase() === 'path') { el.style.animation = 'fadeIn 1.4s ease ' + (ai ? 1.6 : 1.0) + 's both'; return; }   // the area under a line fills in behind it
+            el.style.animation = 'mpWalkFade 1.1s cubic-bezier(0.25, 0.6, 0.25, 1) ' + (0.1 + i++ * 0.14).toFixed(2) + 's both'; });   // each card fades softly up into place
             // charts load in: lines and areas wipe across, bars grow from the baseline
             root.querySelectorAll('svg').forEach((sv) => { if (sv.clientWidth < 200) return; const line = sv.querySelector('path[style*="drawLine"]');
-              if (line) { line.style.animation = 'drawLine ' + (ai ? 3.4 : 2.4) + 's cubic-bezier(0.45, 0, 0.55, 1) ' + (ai ? 1.0 : 0.6) + 's both'; return; }   // the line draws itself across the chart
+              if (line) { line.style.animation = 'drawLine ' + (ai ? 2.2 : 1.8) + 's cubic-bezier(0.45, 0, 0.55, 1) ' + (ai ? 0.45 : 0.4) + 's both'; return; }   // draws itself left to right while its card is still settling   // the line draws itself across the chart
               sv.style.animation = 'mpWalkWipe 2.4s ' + IN + ' .7s both'; });
             let b = 0; root.querySelectorAll('div[style*="height"]').forEach((el) => { const h = el.style.height, par = el.parentElement; if (!/%$/.test(h) || !par || !/flex-end/.test(par.style.alignItems + par.style.cssText) || el.children.length > 1) return;
-              el.style.transformOrigin = '50% 100%'; el.style.animation = 'mpWalkGrow 1.3s ' + IN + ' ' + ((ai ? 6.6 : 0.9) + b++ * 0.05).toFixed(2) + 's both'; });   // on the AI board the bars wait for the camera
+              el.style.transformOrigin = '50% 100%'; el.style.animation = 'mpWalkGrow 1s cubic-bezier(0.34, 1.35, 0.5, 1) ' + ((ai ? 5.0 : 0.8) + b++ * 0.05).toFixed(2) + 's both'; });   // bars grow up (with a touch of overshoot) as the camera arrives
             // numbers count up to their value
             root.querySelectorAll('div,span').forEach((el) => { if (el.children.length || el._cnt) return; const m = /^([$+\u2212-]?)(\d[\d,]*)(\.\d+)?([KM%]?)$/.exec((el.textContent || '').trim()); if (!m || parseFloat(getComputedStyle(el).fontSize) < 17) return;
-              const to = parseFloat((m[2] + (m[3] || '')).replace(/,/g, '')), dec = m[3] ? m[3].length - 1 : 0, comma = m[2].indexOf(',') > 0, fin = el.textContent, box = (root.firstElementChild || root), low = ai && el.offsetTop + (el.offsetParent ? el.offsetParent.offsetTop : 0) > (box.offsetHeight || 700) * 0.45, t0 = vnow() + (low ? 6800 : 900); el._cnt = 1;
+              const to = parseFloat((m[2] + (m[3] || '')).replace(/,/g, '')), dec = m[3] ? m[3].length - 1 : 0, comma = m[2].indexOf(',') > 0, fin = el.textContent, box = (root.firstElementChild || root), low = el.offsetTop + (el.offsetParent ? el.offsetParent.offsetTop : 0) > (box.offsetHeight || 700) * 0.45, t0 = vnow() + (low ? (ai ? 5200 : 3600) : 150); el._cnt = 1;   // low = the bottom cards: count once the camera has moved down and settled on them (AI board / Analytics + Replay)
               const fmt = (v) => m[1] + (comma ? Math.round(v).toLocaleString('en-US') : v.toFixed(dec)) + m[4]; el.textContent = fmt(0);
-              const tick = () => { const k = Math.max(0, Math.min(1, (vnow() - t0) / 2400)), e = 1 - Math.pow(1 - k, 3); if (k >= 1) { el.textContent = fin; el._cnt = 0; return; } el.textContent = fmt(to * e); requestAnimationFrame(tick); };
+              // a red (negative) card: white with a grey subtext until its number counts down into the negative, then the red washes in
+              const card = /^[\u2212-]/.test(m[1]) && el.parentElement && /255, 241, 234/.test(getComputedStyle(el.parentElement).backgroundImage) ? el.parentElement : null, sub = card && card.lastElementChild !== el ? card.lastElementChild : null;
+              if (card) { if (card._base == null) card._base = card.style.boxShadow; card.style.transition = 'none'; card.style.boxShadow = card._base + ',inset 0 0 0 999px #FFFFFF'; if (sub) { sub.style.transition = 'none'; sub.style.color = '#6E6880'; } card._red = false; }
+              const redIn = () => { if (!card || card._red) return; card._red = true; card.style.transition = 'box-shadow 1.1s ease'; card.style.boxShadow = card._base + ',inset 0 0 0 999px rgba(255,255,255,0)'; if (sub) { sub.style.transition = 'color 1.1s ease'; sub.style.color = '#B8441C'; } };
+              const tick = () => { const k = Math.max(0, Math.min(1, (vnow() - t0) / 900)), e = 1 - Math.pow(1 - k, 2); if (k > 0.2) redIn(); if (k >= 1) { el.textContent = fin; el._cnt = 0; return; } el.textContent = fmt(to * e); requestAnimationFrame(tick); };
               requestAnimationFrame(tick); }); }); if (onDash) onDash(key); }; };
-      const build = () => pieces.forEach((el, i) => vlater(() => { el.style.transition = 'opacity .9s ease, transform 1.2s ' + IN + ', filter .9s ease'; el.style.opacity = '1'; el.style.transform = 'none'; el.style.filter = 'none';
-        vlater(() => { el.style.transition = ''; el.style.transform = ''; el.style.filter = ''; }, 1400); }, 600 + i * 220));
+      let frames = [], camFx = null;
+      const frameOn = (on, dur) => { frames.forEach(([el, bg, bd]) => { el.style.transition = dur ? 'background-color ' + dur + 's ease, border-color ' + dur + 's ease' : 'none'; el.style.backgroundColor = on ? bg : 'transparent'; el.style.borderColor = on ? bd : 'transparent'; });
+        cam.style.boxShadow = on ? '' : 'none'; if (camFx) { camFx.style.transition = dur ? 'opacity ' + dur + 's ease' : 'none'; camFx.style.opacity = on ? '1' : '0'; } };
+      const findFrames = () => { const rail = host.querySelector('[data-acp="rail"]'); frames = []; camFx = cam.querySelector(':scope > i');
+        for (let el = rail && rail.parentElement; el && el !== host; el = el.parentElement) { const cs = getComputedStyle(el); if (!/rgba\(0, 0, 0, 0\)|transparent/.test(cs.backgroundColor) || parseFloat(cs.borderTopWidth) > 0) frames.push([el, cs.backgroundColor, cs.borderTopColor]); }
+        cam.style.transition += ''; };
+      const build = () => { vlater(() => frameOn(true, 1.2), 2100);   // the frame fades in with the first button   // the frame fills in once the chat and board have landed, so it never shows as an empty slab
+        pieces.forEach((el, i) => vlater(() => { el.style.transition = 'opacity .7s ease, transform 1.3s cubic-bezier(0.3, 1.28, 0.45, 1), filter .8s ease'; el.style.opacity = '1'; el.style.transform = 'none'; el.style.filter = 'none';
+        vlater(() => { el.style.transition = ''; el.style.transform = ''; el.style.filter = ''; }, 1500); }, 2100 + i * 280)); };   // after the planes are in, slower so the camera can follow each piece
       const later = (fn, ms) => vlater(fn, ms);
       const hush = () => { pc.state.paused = true; if (pc._autoTimer) clearTimeout(pc._autoTimer); };
       // light: one soft pass across the AI callout, once, as the camera settles on it. Drawn inside the card so it sits exactly on it.
@@ -762,48 +794,72 @@ class Component extends DCLogic {
         const fc = from.animate([{ color: '#FFFFFF' }, { color: '#6E6880' }], { duration: D * 0.45, easing: 'ease', fill: 'forwards' });
         const tc = to.animate([{ color: '#6E6880' }, { color: '#FFFFFF' }], { duration: D * 0.5, delay: D * 0.25, easing: 'ease', fill: 'forwards' });
         if (paused) [an, fc, tc].forEach((x) => x.pause()); };
+      // click: the target dips a touch and springs back, and a soft ring ripples out from the press point
+      if (!document.getElementById('mp-walk2-click')) { const st = document.createElement('style'); st.id = 'mp-walk2-click';
+        st.textContent = '@keyframes mpClickRing{0%{opacity:.55;transform:translate(-50%,-50%) scale(.2)}100%{opacity:0;transform:translate(-50%,-50%) scale(1)}}@keyframes mpClickDot{0%{opacity:.9;transform:translate(-50%,-50%) scale(.6)}40%{opacity:.9;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(.9)}}';
+        document.head.appendChild(st); }
+      const clickFx = (el) => { if (!el) return; let ox = 0, oy = 0; for (let n = el; n && n !== host; n = n.offsetParent) { ox += n.offsetLeft; oy += n.offsetTop; if (!host.contains(n.offsetParent)) break; }
+        const x = ox + el.offsetWidth / 2, y = oy + el.offsetHeight / 2, d = Math.max(el.offsetWidth, el.offsetHeight) * 1.6;   // layout position inside the panel (the camera's 3D tilt skews screen rects)
+        const fx = document.createElement('i'); fx.setAttribute('aria-hidden', 'true'); fx.style.cssText = 'position:absolute;left:0;top:0;width:0;height:0;z-index:30;pointer-events:none;';
+        fx.innerHTML = '<i style="position:absolute;left:' + x + 'px;top:' + y + 'px;width:' + d + 'px;height:' + d + 'px;border-radius:50%;border:2px solid rgba(120,86,255,0.55);background:rgba(120,86,255,0.10);animation:mpClickRing .7s cubic-bezier(0.2, 0.7, 0.2, 1) both;"></i>'
+          + '<i style="position:absolute;left:' + x + 'px;top:' + y + 'px;width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,0.28);border:1.5px solid rgba(255,255,255,0.85);box-sizing:border-box;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);box-shadow:0 2px 8px rgba(45,20,130,0.18);animation:mpClickDot .6s ease both;"></i>';
+        host.appendChild(fx); vlater(() => fx.remove(), 900);
+        const pa = el.animate([{ transform: 'scale(1)' }, { transform: 'scale(0.92)', offset: 0.35 }, { transform: 'scale(1.03)', offset: 0.7 }, { transform: 'scale(1)' }], { duration: 420, easing: 'ease-out' });
+        if (paused) pa.pause(); };
       const unPill = () => host.querySelectorAll('[data-walk-knob]').forEach((k) => { k.getAnimations().forEach((a) => a.cancel()); k.remove(); host.querySelectorAll('[data-htab]').forEach((el) => el.getAnimations().forEach((a) => a.cancel())); });
-      const press = () => { const tab = host.querySelector('[data-htab="analytics"]'); if (tab) { slidePill(); }
+      const press = (to) => { to = to || 'analytics'; const tab = host.querySelector('[data-htab="' + to + '"]'); clickFx(tab); if (tab && to === 'analytics' && !host.querySelector('[data-acp-knob]')) { slidePill(); }   // the panel's own knob now slides (with its bounce) when the tab changes
         const head = host.querySelector('[data-acp="head"]'), boardEl = head && head.nextElementSibling, chatEl = head && head.parentElement.previousElementSibling, ttl = host.querySelector('[data-acp="title"]'), eb = host.querySelector('[data-acp="eyebrow"]');
         // no blank moment: a still copy of the old board and chat sits on top and dissolves while the new ones build underneath
-        if (!document.getElementById('mp-walk-snap')) { const st = document.createElement('style'); st.id = 'mp-walk-snap'; st.textContent = '[data-walk-snap],[data-walk-snap] *{animation:none !important;transition:none !important}'; document.head.appendChild(st); }
+        if (!document.getElementById('mp-walk2-snap')) { const st = document.createElement('style'); st.id = 'mp-walk2-snap'; st.textContent = '[data-walk-snap],[data-walk-snap] *{animation:none !important;transition:none !important}'; document.head.appendChild(st); }
         const snap = (el) => { if (!el) return null; const o = document.createElement('div'); o.setAttribute('data-walk-snap', ''); o.setAttribute('aria-hidden', 'true');
           o.style.cssText = 'position:absolute;inset:0;z-index:2;pointer-events:none;border-radius:inherit;overflow:hidden;background:' + (getComputedStyle(el).backgroundColor || 'transparent') + ';';
           o.innerHTML = el.innerHTML.replace(/ (data-k|data-t|data-acp|data-htab|data-rail|data-pc|id)="/g, ' data-snap-$1="');   // the panel must not find (and re-toggle) anything inside the still copy
           if (getComputedStyle(el).position === 'static') el.style.position = 'relative'; el.appendChild(o); return o; };
         const snaps = [snap(boardEl), snap(chatEl)].filter(Boolean), words = [ttl, eb].filter(Boolean);
         words.forEach((el) => { el.style.transition = 'opacity .3s ease'; el.style.opacity = '0'; });
-        vlater(() => { hush(); pc.props.speed = 5; pc.selectTab('analytics'); host.querySelectorAll('[data-htab]').forEach((el) => { el.style.background = 'transparent'; });
+        vlater(() => { hush(); pc.props.speed = 5; pc.selectTab(to); host.querySelectorAll('[data-htab]').forEach((el) => { el.style.background = 'transparent'; });
           requestAnimationFrame(() => { words.forEach((el) => { el.style.transition = 'opacity .5s ease'; el.style.opacity = '1'; });
             snaps.forEach((o) => { o.animate([{ opacity: 1, filter: 'blur(0px)' }, { opacity: 0, filter: 'blur(3px)' }], { duration: 1100, delay: 250, easing: 'ease', fill: 'forwards' }); vlater(() => o.remove(), 1500); }); }); }, 300); };
-      const LINE_A = { fx: 0.40, fy: 0.37, z: 1.62, rx: 5, ry: -7, dof: 0.65 }, LINE_B = { fx: 0.62, fy: 0.35, z: 1.66, rx: 5, ry: -10, dof: 0.65 }, BARS = { fx: 0.56, fy: 0.80, z: 1.4, rx: 6, ry: -9, dof: 0.6 };
+      const RAIL = { fx: 0.13, fy: 0.42, z: 1.85, rx: 6, ry: -16, dof: 0.6 }, CHAT = { fx: 0.21, fy: 0.3, z: 1.75, rx: 6, ry: -14, dof: 0.6 }, HEAD = { fx: 0.5, fy: 0.1, z: 1.7, rx: 6, ry: -11, dof: 0.6 }, TABS = { fx: 0.76, fy: 0.08, z: 1.95, rx: 5, ry: -9, dof: 0.6 }, SCREEN = { fx: 0.62, fy: 0.5, z: 1.35, rx: 6, ry: -11, dof: 0.5 }, SCREEN_LO = { fx: 0.62, fy: 0.72, z: 1.6, rx: 7, ry: -11, dof: 0.6 };
+      const LINE_A = { fx: 0.40, fy: 0.37, z: 1.9, rx: 6, ry: -9, dof: 0.6 }, LINE_B = { fx: 0.66, fy: 0.34, z: 1.95, rx: 5, ry: -12, dof: 0.6 }, BARS = { fx: 0.56, fy: 0.80, z: 1.75, rx: 7, ry: -10, dof: 0.6 }, NUMS = { fx: 0.36, fy: 0.22, z: 1.85, rx: 5, ry: -8, dof: 0.6 };   // tighter aperture: more in focus, less dreamy   // macro close-ups, rack-focused
       let onDash = null;
-      const play = () => { hush(); pc._calloutGo = false; pc.props.speed = 1.2; pc.selectTab('ai');
-        shot(PUSH, 4);                                                                     // the chat and board frame land
-        onDash = (key) => { if (key !== 'showDashAi') return; onDash = null;                 // from here on, everything is timed from the board appearing
-          later(() => shot(LINE_A, 1.5), 150);                                             // in close on the start of the line
-          later(() => shot(LINE_B, 2.7), 1500);                                            // ride along with it as it draws
-          later(() => { pc._calloutGo = true; pc.show('calloutOn', true); }, 4700);         // once the line and its fill are in place: the dot pops on, then the callout opens
-          later(lightCallout, 5400);                                                       // one pass of light across the callout
-          later(() => shot(BARS, 2.6), 6200);                                              // down to the bars as they grow and the totals count
-          later(() => shot(PILL, 2.6), 10300);                                              // up to the tabs
-          later(press, 13000);
-          later(() => shot(CARDS, 3.4), 14000);                                            // the Analytics stat cards count up
-          later(() => shot(WIDE, 4.2), 20500);                                             // back out to the whole product
-          later(outro, 25300); }; };
+      // ~10s: planes build (0-1.5s), the shell drops in (1.5-2.8s), the board's cards land with macro close-ups on each, then the pull-back
+      // the tour: the AI board builds with close-ups on each chart, then the tab knob slides to Analytics and Session Replay, each board landing card by card
+      const play = () => { hush(); pc._calloutGo = false; pc.props.speed = 3; pc.selectTab('ai');
+        shot(NUMS, 2.17);                                                                   // close on the title and first numbers as the board starts
+        onDash = (key) => { if (key !== 'showDashAi') return; onDash = null;                 // timed from the AI board appearing
+          later(() => shot(LINE_A, 1.55), 270);                                             // the line, drawing itself as its card lands
+          later(() => shot(LINE_B, 2.33), 1485);                                            // ride along with it
+          later(() => { pc._calloutGo = true; pc.show('calloutOn', true); }, 3375);         // the data point pops, with a restrained glow
+          later(() => shot(BARS, 2.02), 3915);                                              // down to the bars growing as their card locks in
+          later(() => shot(TABS, 1.86), 6075);                                              // up to the tabs
+          later(() => press('analytics'), 7020);                                           // screen 2: the knob slides to Analytics
+          later(() => shot(SCREEN, 2.17), 7965);                                            //   the new board lands
+          later(() => shot(SCREEN_LO, 2.48), 9855);                                         //   down across its charts
+          later(() => shot(TABS, 1.71), 11880);
+          later(() => press('replay'), 12690);                                              // screen 3: Session Replay
+          later(() => shot(SCREEN, 2.17), 13635);
+          later(() => shot(SCREEN_LO, 2.48), 15390);
+          later(() => shot(FINAL, 3.72), 17415);                                            // pull back: the whole dashboard, sharp and centred
+          later(outro, 23220); }; };
       // one full pass: the shell builds, then the board story plays (play), then everything falls away (outro) and it starts again
       const intro = () => { onDash = null; unPill(); pc._seq = (pc._seq || 0) + 1; pc._calloutGo = false; pc.resetTransient(); pc.applyTab('ai');
         host.querySelectorAll('[data-walk-snap]').forEach((o) => o.remove());
-        pieces.forEach((el) => { el.style.transition = 'none'; el.style.opacity = '0'; el.style.transform = 'translateY(-34px) scale(1.04)'; el.style.filter = 'blur(4px)'; });
+        pieces.forEach((el) => { el.style.transition = 'none'; el.style.opacity = '0'; el.style.transform = 'translateY(-120px) scale(1.04)'; el.style.filter = 'blur(6px)'; });
+        frameOn(false, 0);
         shot(START, 0); void cam.offsetWidth; glow.style.opacity = '1';
-        later(() => shot(WIDE, 2.8), 60);   // load in: rises into the angled view and pulls into focus
-        build(); later(play, 3800); };
+        buildPlanes(true); haze.style.opacity = '1';                 // the faceted background builds first
+        later(() => shot(RAIL, 2.4), 1950);                          // in close on the sidebar as its icons drop in
+        later(() => shot(CHAT, 2.1), 4290);                          // across to the chat as it lands
+        later(() => shot(HEAD, 1.95), 5590);                          // up to the title and tabs
+        later(() => shot(WIDE, 2.4), 6760);                          // back a little as the board settles
+        build(); later(play, 7280); };
       const outro = () => { onDash = null;
         const all = [...pieces].reverse(); all.forEach((el, i) => vlater(() => { el.style.transition = 'opacity .6s ease, transform .8s cubic-bezier(0.5, 0, 0.75, 0), filter .6s ease'; el.style.opacity = '0'; el.style.transform = 'translateY(26px) scale(.98)'; el.style.filter = 'blur(4px)'; }, i * 60));
-        later(() => shot(START, 1.6), 300);
-        later(intro, 300 + all.length * 60 + 900); };
+        later(() => shot(START, 1.4), 300); later(() => { buildPlanes(false); haze.style.opacity = '0'; frameOn(false, 0.8); }, 700);
+        later(intro, 300 + all.length * 60 + 1300); };
       const begin = () => { if (started) return; started = true;
-        const m = () => { pc = window.mountMpAgentPanel(host, {}); hush(); if (!calm) stagger();
+        const m = () => { pc = window.mountMpAgentPanel(host, {}); hush(); if (!calm) { stagger(); findFrames(); }
           pc.sleep = (ms) => new Promise((r) => vlater(r, ms / (Number(pc.props.speed) || 1)));   // the panel's own timing runs on the same pausable clock
           pc._seq = (pc._seq || 0) + 1; pc.resetTransient();   // the panel starts its own story the moment it mounts; cancel that, or everything shows once, then again when the walkthrough begins
           if (calm) { shot({ fx: 0.5, fy: 0.5, z: 1.06, rx: 0, ry: 0, dof: 0 }, 0); pc.state.paused = false; pc.scheduleAuto(); return; }
@@ -812,7 +868,7 @@ class Component extends DCLogic {
       new IntersectionObserver((es) => es.forEach((e) => { inView = e.isIntersecting; if (inView) begin(); syncRun(); }), { threshold: 0.3 }).observe(stage);
       window.addEventListener('resize', () => { if (cur) shot(cur, 0); });
     });
-    wireWalk(); setTimeout(wireWalk, 600); setTimeout(wireWalk, 2000);
+    wireWalk2(); setTimeout(wireWalk2, 600); setTimeout(wireWalk2, 2000);
     // 'About' links under the tooling demos: open the tools' About explainer (sheps-about.js); copy keyed by data-mp-about
     const MP_ABOUT = {
       lp: { label: 'About the landing page builder', lines: [
@@ -931,7 +987,7 @@ class Component extends DCLogic {
   renderVals() {
     const a = this.state.active;
     const P = 'assets/case-study/placeholder.png';
-    const tile = (height, label, img, pad) => ({ height, label: label || '', img: img || '', alt: label || 'Case study image', pad: pad || (img ? '24px 2px 2px 24px' : '24px'), ratio: 'auto', bg: 'linear-gradient(180deg, #F5F2FF 0%, #E0D9FF 100%)', flip: false, embed: '', video: '', fill: '', fillSize: 'center top / cover', grow: '0 0 auto', minH: '0', shot: '', vid: '', about: '' });
+    const tile = (height, label, img, pad) => ({ height, label: label || '', img: img || '', alt: label || 'Case study image', pad: pad || (img ? '24px 2px 2px 24px' : '24px'), ratio: 'auto', bg: 'linear-gradient(180deg, #F5F2FF 0%, #E0D9FF 100%)', flip: false, embed: '', video: '', fill: '', fillSize: 'center top / cover', grow: '0 0 auto', minH: '0', shot: '', vid: '', about: '', walkId: '' });
     const flipPages = ['product', 'web', 'mobile', 'experiment'].map(n => 'assets/case-study/mixpanel-' + n + '.png?v=2');
     const flipBgs = ['linear-gradient(180deg, #F5F2FF 0%, #E0D9FF 100%)', 'linear-gradient(180deg, #FFF7F2 0%, #FFE3D9 100%)', 'linear-gradient(180deg, #EDF6FC 0%, #A4C7E0 100%), linear-gradient(0deg, #150040 1.44%, #472BA0 26.5%, #9074FF 46.18%, #FFD7CF 97.81%)', 'linear-gradient(180deg, #E9F6F0 0%, #B7D8C8 100%)'];
     const flipAlts = ['Product Analytics page', 'Web Analytics page', 'Mobile Analytics page', 'Experiment Analytics page'];
@@ -947,7 +1003,7 @@ class Component extends DCLogic {
     const sections = [
       { id: 'audit', title: 'Audit', item: 'Mapping what was really in use', icon: icon('education'), body: "I began by consolidating the full body of go-to-market output and reviewing it with stakeholders in a series of working sessions, assessing what was performing, what had fallen out of date, and which qualities to strengthen. These sessions established a shared direction and defined clear goals for the engagement.", rows: [{ cols: [{ basis: '100%', tiles: [Object.assign(tile('auto', '', '', '0'), { ratio: '2126 / 1217', fillSize: 'center / cover', fill: 'assets/case-study/mixpanel-audit.webp', alt: 'Public audit of Mixpanel web pages in Figma' })] }] }] },
       { id: 'design', title: 'Design', item: 'One visual language for product and web', icon: icon('design-system'), body: "Working closely with core stakeholders at Mixpanel, I built a complete brand from the ground up, starting with a design system flexible enough to meet the needs of every team. I took a web-first approach, so teams could produce on-brand pages faster and with confidence. From that foundation, the same system now extends to a wider range of go-to-market assets, all while preserving the color and playfulness that define Mixpanel.", rows: [
-        { cols: [{ basis: '100%', tiles: [Object.assign(tile('auto', '', '', '0'), { shot: 'assets/case-study/mixpanel-home.webp', ratio: '2126 / 1616', bg: '#F5F2FF', alt: 'Mixpanel homepage with the live agent chat panel' })] }] }, { cols: [{ basis: '100%', tiles: [Object.assign(tile('auto', '', '', '0'), { walk: true, ratio: 'auto', bg: '#E0D9FF', alt: 'Agent dashboard walkthrough' }   /* live walkthrough (Alex reverted from the rendered reel 2026-11-22; the reel is assets/case-study/mixpanel-walkthrough.mp4) */)] }] }, { cols: [{ basis: '100%', tiles: [Object.assign(tile('496px', '', '', '32px'), { duo: true, bg: "url('assets/case-study/mixpanel-spot-bg-violet.webp') center / cover no-repeat", alt: 'Mixpanel AI and Metric trees product spots' })] }] }, flipRow, { cols: [{ basis: '100%', tiles: [Object.assign(tile('auto', '', '', '0'), { shot: 'assets/case-study/mixpanel-pricing.webp', ratio: '2126 / 1292', bg: '#F5F2FF', alt: 'Mixpanel pricing page' })] }] },
+        { cols: [{ basis: '100%', tiles: [Object.assign(tile('auto', '', '', '0'), { shot: 'assets/case-study/mixpanel-home.webp', ratio: '2126 / 1616', bg: '#F5F2FF', alt: 'Mixpanel homepage with the live agent chat panel' })] }] }, { cols: [{ basis: '100%', tiles: [Object.assign(tile('auto', '', '', '0'), { walk: true, walkId: 'v2', ratio: 'auto', bg: '#E0D9FF', alt: 'Agent dashboard walkthrough' }   /* the walkthrough (cinematic rework, 2026-11-22; the earlier version was deleted at Alex's request, a copy is in the session scratchpad) */)] }] }, { cols: [{ basis: '100%', tiles: [Object.assign(tile('496px', '', '', '32px'), { duo: true, bg: "url('assets/case-study/mixpanel-spot-bg-violet.webp') center / cover no-repeat", alt: 'Mixpanel AI and Metric trees product spots' })] }] }, flipRow, { cols: [{ basis: '100%', tiles: [Object.assign(tile('auto', '', '', '0'), { shot: 'assets/case-study/mixpanel-pricing.webp', ratio: '2126 / 1292', bg: '#F5F2FF', alt: 'Mixpanel pricing page' })] }] },
       ] },
       { id: 'tokens', title: 'Token system', item: 'Raw values, mapped to purpose', icon: icon('services'), body: "As the design direction took shape, I began structuring it into a coherent system. I captured the raw values from the design work as primitive tokens: the colors, type sizes and spacing that define the brand, each named for what it is. As the component library came together, I mapped those primitives to semantic tokens that give each value a clear purpose. The result is a cascading system: because the foundation links directly to the product, a single change at the root flows through to every surface, keeping maintenance simple. Every decision is intentional, and structured so AI agents can apply it correctly.", rows: [
         { cols: [{ basis: '100%', tiles: [Object.assign(tile('auto', '', '', '0'), { video: 'assets/case-study/heliograph-primitives.mp4?v=2', ratio: 'auto', alt: 'Heliograph primitive tokens in Figma' })] }] }, stack('280.968px', '581.812px', Object.assign(tile('auto', '', '', '0'), { ratio: '1040 / 1150', grow: '1 1 auto', fillSize: 'left top / cover', fill: 'assets/case-study/mixpanel-type-colors.png', alt: 'Text color semantic tokens' }), [Object.assign(tile('auto', '', '', '0'), { grow: '1 1 0', minH: '240px', fill: 'assets/case-study/mixpanel-cards.png', alt: 'Cards semantic tokens' }), Object.assign(tile('auto', '', '', '0'), { grow: '1 1 0', minH: '240px', fill: 'assets/case-study/mixpanel-spacing.png', alt: 'Page and section stack spacing tokens' })], true),
@@ -957,7 +1013,7 @@ class Component extends DCLogic {
         { cols: [{ basis: '100%', tiles: [Object.assign(tile('auto', '', '', '0'), { video: 'assets/case-study/heliograph-sections.mp4', ratio: 'auto', alt: 'Heliograph page sections in Figma' })] }] }, stack('287.155px', '600px', Object.assign(tile('auto', '', '', '0'), { ratio: 'auto', grow: '1 1 0', minH: '480px', fillSize: 'left top / cover', fill: 'assets/case-study/mixpanel-heroes.webp', alt: 'Mixpanel hero section variations' }), [Object.assign(tile('auto', '', '', '0'), { grow: '1 1 0', minH: '240px', fill: 'assets/case-study/mixpanel-sections.png', alt: 'Mixpanel content section layouts' }), Object.assign(tile('auto', '', '', '0'), { grow: '1 1 0', minH: '240px', fill: 'assets/case-study/mixpanel-footer.png', alt: 'Mixpanel footer and closing CTA layout' })], true), { cols: [{ basis: '100%', tiles: [Object.assign(tile('auto', '', '', '0'), { ratio: '2126 / 1196', fillSize: 'center / cover', fill: 'assets/case-study/mixpanel-type-scale.png', alt: 'Heliograph responsive type scales in Figma' })] }] },
       ] },
       { id: 'contract', title: 'Agent contract', item: 'The rules of the road, written for agents', icon: icon('design-system'), body: "Alongside the components, I built the material an AI agent needs to understand the system: a clear contract that sets out the rules of the road for both the brand and the design system, so agents know what to use, when, and why.", rows: [
-        { cols: [{ basis: '100%', tiles: [Object.assign(tile('auto', '', '', '0'), { ratio: '2126 / 1164', fillSize: 'center / cover', fill: 'assets/case-study/mixpanel-agent-contract.webp', alt: 'Heliograph agent contract markdown file' })] }] },
+        { cols: [{ basis: '100%', tiles: [Object.assign(tile('auto', '', '', '0'), { ratio: '2000 / 1279', fillSize: 'center / cover', fill: 'assets/case-study/mixpanel-agent-contract-v2.webp', alt: 'Heliograph agent contract markdown file' })] }] },
       ] },
       { id: 'tooling', title: 'Tooling & skills', item: 'A system AI tools can read', icon: icon('education'), body: "I built a suite of AI tooling and resources so the team could put the system to work from day one. The agentic design system acts as the source of truth, letting the team capture the productivity gains of AI while producing work that is on brand and ready to ship. To get them started, I built a set of skills, including a landing page builder with an integrated image library, so marketing and design can ship pages independently, consistently and on brand. I also created an ABM tool that tailors those pages to key prospect accounts, drawing on discovery call transcripts and pairing custom branding with Mixpanel's foundational brand to create a personalized experience for each prospect.", rows: [
         { cols: [{ basis: '100%', tiles: [Object.assign(tile('auto', '', '', '0'), { vid: 'assets/case-study/heliograph-lp-builder.mp4?v=2', ratio: 'auto', bg: '#E0D9FF', alt: 'LP page builder demo', about: 'lp' })] }] }, { cols: [{ basis: '100%', tiles: [Object.assign(tile('auto', '', '', '0'), { shot: 'assets/case-study/agentic-index-page.png', ratio: '2126 / 1196', alt: 'Heliograph Agentic Design System index page' })] }] }, { cols: [{ basis: '100%', tiles: [Object.assign(tile('auto', '', '', '0'), { vid: 'assets/case-study/heliograph-abm-builder-v2.mp4', ratio: 'auto', bg: '#E0D9FF', alt: 'ABM page builder demo', about: 'abm' })] }] },

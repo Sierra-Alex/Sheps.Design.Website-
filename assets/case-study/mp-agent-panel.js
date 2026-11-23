@@ -251,6 +251,22 @@ function acpShell(host){
   this.qa('[data-htab]').forEach(function(el){ var id = el.getAttribute('data-htab'); el.addEventListener('click', function(){ self.onUserTab(id); }); el.addEventListener('keydown', function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); self.onUserTab(id); } }); }); }; })();
 (function(){ var orig = ACPController.prototype.mount; ACPController.prototype.mount = function(){ orig.call(this); var self = this, back = { agent:'ai', data:'analytics', replay:'replay', experiments:'experiments', home:'trees' };
   this.qa('[data-rail]').forEach(function(el){ var id = back[el.getAttribute('data-rail')]; if(!id) return; el.style.cursor = 'pointer'; el.setAttribute('role','button'); el.addEventListener('click', function(){ self.onUserTab(id); }); }); }; })();
+// Tab pill: one dark knob slides to the tab that's chosen (clicked or auto-advanced), with a slight bounce; labels cross-fade their colour.
+(function(){ var orig = ACPController.prototype.applyTab; ACPController.prototype.applyTab = function(id){ orig.call(this, id); var self = this;
+  var pill = this.q('[data-acp="htabs"]'); if(!pill) return;
+  var knob = pill.querySelector('[data-acp-knob]');
+  if(!knob){ if(getComputedStyle(pill).position === 'static') pill.style.position = 'relative';
+    knob = document.createElement('i'); knob.setAttribute('data-acp-knob',''); knob.setAttribute('aria-hidden','true');
+    knob.style.cssText = 'position:absolute;z-index:0;display:block;border-radius:999px;background:#17141F;pointer-events:none;opacity:0;';
+    pill.insertBefore(knob, pill.firstChild); }
+  this.qa('[data-htab]').forEach(function(el){ el.style.background = 'transparent'; el.style.zIndex = '1'; el.style.transition = 'color .35s ease'; });
+  var to = this.q('[data-htab="'+id+'"]'); if(!to) return;
+  var place = function(animate){ if(!to.offsetWidth){ return false; }
+    knob.style.transition = animate ? 'left .62s cubic-bezier(0.34, 1.45, 0.55, 1), width .62s cubic-bezier(0.34, 1.45, 0.55, 1)' : 'none';
+    knob.style.top = to.offsetTop + 'px'; knob.style.height = to.offsetHeight + 'px'; knob.style.left = to.offsetLeft + 'px'; knob.style.width = to.offsetWidth + 'px'; knob.style.opacity = '1'; return true; };
+  var first = knob.style.opacity !== '1';
+  if(!place(!first)){ // not laid out yet (off screen / hidden): place it as soon as it has a size
+    if(!this._knobRO && window.ResizeObserver){ this._knobRO = new ResizeObserver(function(){ var a = self.q('[data-htab="'+(self.state.activeTab||id)+'"]'); if(a && a.offsetWidth){ to = a; place(false); } }); this._knobRO.observe(pill); } } }; })();
 window.mountMpAgentPanel = function(host, props){
   if(!document.getElementById('acp-styles')){ var st=document.createElement('style'); st.id='acp-styles'; st.textContent=ACP_STYLES.replace('html,body{margin:0;padding:0;}',''); document.head.appendChild(st); }
   // a second panel on the page gets its own SVG ids, so gradients still resolve when the first panel's copy is hidden

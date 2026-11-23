@@ -40,14 +40,18 @@ body{margin:0;background:#F7F3F1;color:#6F6F6F;font-family:'Inter',sans-serif;fo
 a{color:#131313;}
 a:hover{color:#6F6F6F;}
 a:focus-visible,button:focus-visible{outline:2px solid #FDBB6F;outline-offset:2px;}
-::selection{background:#DEEB2C;color:#131313;}
+::selection{background:#D7E902;color:#131313;}
 @media (max-width:807px){nav[aria-label="Contents"]{display:none !important;}}
 @media (max-width:807px){figure:has(> [data-duo]){height:auto !important;}[data-duo]{flex:none !important;flex-direction:column;gap:16px !important;}[data-duo-spot]{flex:none !important;height:440px;transform:none !important;}}
 @media (max-width:420px){nav[aria-label="Main"] > div{gap:10px !important;}}
-/* Button colour (#DEEB2C fill, #E5EF56 hover). Remove this rule and the data-btn attributes to revert. */
-[data-btn]{background:#DEEB2C !important;color:#131313 !important;border-color:#DEEB2C !important;transition:background-color .2s ease,color .2s ease,opacity .2s ease !important}
-[data-btn]:hover,[data-btn]:focus-visible{background:#E5EF56 !important;color:#131313 !important;border-color:#E5EF56 !important}
+/* Button colour (#D7E902 fill, #DDEC2A hover). Remove this rule and the data-btn attributes to revert. */
+[data-btn]{background:#D7E902 !important;color:#131313 !important;border-color:#D7E902 !important;transition:background-color .2s ease,color .2s ease,opacity .2s ease !important}
+[data-btn]:hover,[data-btn]:focus-visible{background:#DDEC2A !important;color:#131313 !important;border-color:#DDEC2A !important}
 @media (max-width:807px){[data-hide-phone]{display:none !important;}}
+/* walkthrough embed: hidden until it has been scaled to its frame (the script fades it in) */
+[data-walk-frame]{visibility:hidden;}
+/* hero: keep the flat image hidden until the layered build takes over */
+img[src*="coach-hero.webp"]{opacity:0;}
 </style>
 <script src="./analytics.js"></script>
 <script src="./copy-email.js"></script>
@@ -170,7 +174,7 @@ a:focus-visible,button:focus-visible{outline:2px solid #FDBB6F;outline-offset:2p
                         <sc-if value="{{ t.flip }}" hint-placeholder-val="{{ false }}">
                           <div style="position:relative;display:flex;align-items:center;justify-content:center;width:100%;height:100%;padding:clamp(16px, 8%, 72px) clamp(36px, 8%, 120px);box-sizing:border-box;">
                             <button type="button" aria-label="Previous page" onClick="{{ flipPrev }}" style="position:absolute;left:clamp(8px, 2.5%, 40px);top:50%;transform:translateY(-50%);display:flex;padding:0;border:0;background:none;cursor:pointer;opacity:0.7;transition:opacity .15s ease-out;" style-hover="opacity:1;"><img src="assets/icons/flip-arrow-left.svg" alt="" width="20" height="20" style="display:block;"></img></button>
-                            <div style="display:flex;width:100%;max-height:100%;aspect-ratio:2392 / 1345;box-sizing:border-box;">
+                            <div data-flip-stage="" style="position:relative;display:flex;width:100%;max-height:100%;aspect-ratio:2392 / 1345;box-sizing:border-box;">
                               <sc-if value="{{ flipCover }}" hint-placeholder-val="{{ true }}">
                                 <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(6px, 1.6%, 18px);width:100%;">
                                   <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(4px, 1.5cqw, 16px);container-type:inline-size;">
@@ -181,7 +185,7 @@ a:focus-visible,button:focus-visible{outline:2px solid #FDBB6F;outline-offset:2p
                                 </div>
                               </sc-if>
                               <sc-if value="{{ flipPage }}" hint-placeholder-val="{{ false }}">
-                                <div role="img" aria-label="{{ flipAlt }}" style="width:100%;height:100%;background:url('{{ flipPage }}') center / contain no-repeat;"></div>
+                                <div data-flip-page="" role="button" tabindex="0" aria-label="{{ flipAlt }}, open larger" style="position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center;cursor:zoom-in;"><img src="{{ flipPage }}" alt="" decoding="async" style="display:block;max-width:100%;max-height:100%;width:auto;height:auto;border-radius:8px;"></img></div>
                               </sc-if>
                             </div>
                             <button type="button" aria-label="Next page" onClick="{{ flipNext }}" style="position:absolute;right:clamp(8px, 2.5%, 40px);top:50%;transform:translateY(-50%);display:flex;padding:0;border:0;background:none;cursor:pointer;opacity:0.7;transition:opacity .15s ease-out;" style-hover="opacity:1;"><img src="assets/icons/flip-arrow-right.svg" alt="" width="20" height="20" style="display:block;"></img></button>
@@ -198,7 +202,7 @@ a:focus-visible,button:focus-visible{outline:2px solid #FDBB6F;outline-offset:2p
                         </sc-if>
                         <sc-if value="{{ t.walk }}" hint-placeholder-val="{{ false }}">
                           <div ref="{{ walkRef }}" style="position:relative;width:100%;aspect-ratio:1063 / 608;border-radius:4px;overflow:hidden;background:#E9E4E1;">
-                            <iframe src="{{ walkSrc }}" title="Coach app walkthrough" scrolling="no" loading="lazy" style="position:absolute;left:0;top:0;width:1063px;height:608px;border:0;transform-origin:0 0;transform:scale({{ walkScale }});"></iframe>
+                            <div data-walk-frame="" style="position:absolute;left:0;top:0;width:1063px;height:608px;transform-origin:0 0;transform:scale({{ walkScale }});visibility:{{ walkVis }};"><iframe src="{{ walkSrc }}" title="Coach app walkthrough" scrolling="no" loading="lazy" style="display:block;width:100%;height:100%;border:0;"></iframe></div>
                           </div>
                         </sc-if>
                         <sc-if value="{{ t.img }}" hint-placeholder-val="{{ false }}">
@@ -277,7 +281,66 @@ class Component extends DCLogic {
     scan();
     this.vidMO = new MutationObserver(scan); this.vidMO.observe(document.body, { childList: true, subtree: true });
   }
+  // Token flip book (Alex, 2026-11-23): pages slide-and-fade in the direction you go, on the page arrows and in the popup; click a page to open it large
+  flipList() { return [1,2,3,4,5,6,7].map(n => 'assets/case-study/coach-primitive-0' + n + '.webp').concat(Array.from({ length: 14 }, (_, n) => 'assets/case-study/coach-semantic-' + String(n).padStart(2, '0') + '.webp')); }
+  // every page decoded ahead of time, so clicking through never waits on a download
+  preloadFlip() { if (this._flipImgs) return; this._flipImgs = this.flipList().map((src) => { const im = new Image(); im.decoding = 'async'; im.src = src; im._ready = (im.decode ? im.decode() : Promise.resolve()).catch(() => {}); return im; }); }
+  flipReady(i) { this.preloadFlip(); const im = this._flipImgs[i]; return im ? Promise.race([im._ready, new Promise((r) => setTimeout(r, 1200))]) : Promise.resolve(); }
+  flipAltFor(i) { return i < 7 ? 'Primitive tokens, page ' + (i + 1) : 'Semantic tokens, page ' + (i - 6); }
+  // page change: the old page fades out while the new one fades in (no turn or slide)
+  turnPage(box, oldSrc, newSrc, dir, done) {
+    const calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    box.querySelectorAll('[data-turn]').forEach((e) => e.remove());
+    if (calm || !oldSrc || !newSrc) { done && done(); return; }
+    if (getComputedStyle(box).position === 'static') box.style.position = 'relative';
+    const old = document.createElement('div'); old.setAttribute('data-turn', ''); old.setAttribute('aria-hidden', 'true');
+    old.style.cssText = 'position:absolute;inset:0;z-index:3;pointer-events:none;display:flex;align-items:center;justify-content:center;';   /* laid out like the page itself, so it lines up and never stretches */
+    old.innerHTML = '<img src="' + oldSrc + '" alt="" style="display:block;max-width:100%;max-height:100%;width:auto;height:auto;border-radius:8px;">';
+    box.appendChild(old);
+    old.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 450, easing: 'ease', fill: 'forwards' }).onfinish = () => { old.remove(); done && done(); };
+  }
+  flipGo(dir, idx) {
+    const stage = document.querySelector('[data-flip-stage]'); const list = this.flipList(), from = Math.min(this.state.flipIdx || 0, list.length - 1);
+    this._flipTo = idx;
+    this.flipReady(idx).then(() => { if (this._flipTo !== idx) return;   // a faster click already moved on
+      this.setState({ flipIdx: idx }); if (stage) this.turnPage(stage, list[from], list[idx], dir); });
+  }
+  openFlipPop(start) {
+    if (this._flipPop) return; const list = this.flipList(); let i = start;
+    const pop = this._flipPop = document.createElement('div'); pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-modal', 'true'); pop.setAttribute('aria-label', 'Token pages');
+    pop.style.cssText = 'position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:clamp(16px,5vw,72px);background:rgba(19,19,19,0.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);opacity:0;transition:opacity .3s ease;';
+    const btn = (label, svg, css) => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', label); b.innerHTML = svg;
+      b.style.cssText = 'display:flex;align-items:center;justify-content:center;width:44px;height:44px;border:0;border-radius:999px;background:rgba(247,243,241,0.92);color:#131313;cursor:pointer;flex:none;transition:background .2s ease,transform .2s ease;' + (css || '');
+      b.addEventListener('mouseenter', () => { b.style.background = '#FFFFFF'; }); b.addEventListener('mouseleave', () => { b.style.background = 'rgba(247,243,241,0.92)'; }); return b; };
+    const arrow = (d) => '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="' + (d < 0 ? 'M10 3L5 8l5 5' : 'M6 3l5 5-5 5') + '"/></svg>';
+    const prev = btn('Previous page', arrow(-1)), next = btn('Next page', arrow(1)), close = btn('Close', '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 2l10 10M12 2L2 12"/></svg>', 'position:absolute;top:clamp(12px,3vw,28px);right:clamp(12px,3vw,28px);');
+    const frame = document.createElement('div'); frame.style.cssText = 'position:relative;flex:1 1 auto;max-width:min(1600px,100%);aspect-ratio:2126 / 1196;max-height:100%;margin:0 clamp(8px,2vw,24px);border-radius:10px;background:#F7F3F1;box-shadow:0 30px 80px rgba(0,0,0,0.35);transform:scale(.96);transition:transform .45s cubic-bezier(0.32, 0.72, 0, 1);';
+    const count = document.createElement('div'); count.style.cssText = 'position:absolute;bottom:clamp(12px,3vw,28px);left:50%;transform:translateX(-50%);padding:6px 12px;border-radius:999px;background:rgba(247,243,241,0.92);color:#131313;font:500 12px/1.3 Inter,sans-serif;letter-spacing:0.02em;';
+    const make = () => { frame.querySelectorAll(':scope > [data-pop-page]').forEach((e) => { if (!e.hasAttribute('data-swap-old')) e.remove(); });
+      const im = document.createElement('img'); im.setAttribute('data-pop-page', ''); im.src = list[i]; im.alt = this.flipAltFor(i); im.decoding = 'async';
+      im.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;border-radius:8px;'; /* the frame doesn't clip, so a turning page can swing past its edge */ frame.insertBefore(im, frame.firstChild); count.textContent = (i + 1) + ' / ' + list.length; return im; };
+    const go = (d) => { const from = i; i = (i + d + list.length) % list.length; const want = i; this.flipReady(want).then(() => { if (i !== want) return; make(); this.turnPage(frame, list[from], list[want], d); }); };   // new page underneath, the leaf turns over it
+    make(); pop.appendChild(prev); pop.appendChild(frame); pop.appendChild(next); pop.appendChild(close); pop.appendChild(count);
+    prev.addEventListener('click', (e) => { e.stopPropagation(); go(-1); }); next.addEventListener('click', (e) => { e.stopPropagation(); go(1); });
+    const shut = () => { if (!this._flipPop) return; document.removeEventListener('keydown', key, true); pop.style.opacity = '0'; frame.style.transform = 'scale(.96)';
+      this._flipPop = null; document.documentElement.style.overflow = ''; setTimeout(() => pop.remove(), 320);
+      if (i !== (this.state.flipIdx || 0)) this.setState({ flipIdx: i });   // the book on the page follows where you got to
+      if (this._flipOpener) this._flipOpener.focus({ preventScroll: true }); };
+    close.addEventListener('click', shut); pop.addEventListener('click', (e) => { if (e.target === pop) shut(); });
+    const key = (e) => { if (e.key === 'Escape') { e.preventDefault(); shut(); } else if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); } else if (e.key === 'ArrowRight') { e.preventDefault(); go(1); } };
+    document.addEventListener('keydown', key, true); document.documentElement.style.overflow = 'hidden'; document.body.appendChild(pop);
+    requestAnimationFrame(() => { pop.style.opacity = '1'; frame.style.transform = 'none'; next.focus({ preventScroll: true }); });
+    if (window.mixpanel) window.mixpanel.track('Coach token pages opened', { page: location.pathname, start: start + 1 });
+  }
+
   componentDidMount() {
+    const watchFlip = () => { const st = document.querySelector('[data-flip-stage]'); if (!st) { this._flipW = setTimeout(watchFlip, 300); return; }
+      if (!('IntersectionObserver' in window)) { this.preloadFlip(); return; }
+      this._flipIO = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { this.preloadFlip(); this._flipIO.disconnect(); } }, { rootMargin: '600px 0px' }); this._flipIO.observe(st); };
+    watchFlip();
+    // click (or Enter) on a token page opens it large
+    this.onFlipClick = (e) => { const pg = e.target.closest && e.target.closest('[data-flip-page]'); if (!pg) return; if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return; e.preventDefault(); this._flipOpener = pg; this.openFlipPop(Math.min(this.state.flipIdx || 0, this.flipList().length - 1)); };
+    document.addEventListener('click', this.onFlipClick); document.addEventListener('keydown', this.onFlipClick);
     this.wireInView();
     const startVid = () => { const v = this.compVideoRef && this.compVideoRef.current; if (!v) { this.vidTimer = setTimeout(startVid, 100); return; } v.muted = true; v.loop = true; v.playsInline = true; if (!v.__loopBound) { v.__loopBound = true; v.preload = 'auto'; const tick = () => { if (v.duration && !v.paused && v.currentTime >= v.duration - 0.12) { v.currentTime = 0; } this.loopRaf = requestAnimationFrame(tick); }; this.loopRaf = requestAnimationFrame(tick); v.addEventListener('ended', () => { v.currentTime = 0; const p2 = v.play(); if (p2 && p2.catch) p2.catch(() => {}); }); v.addEventListener('pause', () => { if (v.ended || (v.duration && v.currentTime >= v.duration - 0.05)) { v.currentTime = 0; v.play().catch(() => {}); } }); } const pr = v.play(); if (pr && pr.catch) pr.catch(() => {}); };
     startVid();
@@ -288,9 +351,56 @@ class Component extends DCLogic {
       v.addEventListener('loadeddata', go); v.addEventListener('canplay', go); go();
     });
     startTiles(); this.tileVidTimer = setInterval(startTiles, 1000); setTimeout(() => clearInterval(this.tileVidTimer), 15000);
-    this.walkRO = new ResizeObserver(() => { const el = this.walkRef && this.walkRef.current; if (el && el.clientWidth) { const k = el.clientWidth / 1063; if (Math.abs(k - (this.state.walkScale || 0)) > 0.001) this.setState({ walkScale: k }); } });
+    this.walkRO = new ResizeObserver(() => { const el = this.walkRef && this.walkRef.current; if (el && el.clientWidth) { const k = el.clientWidth / 1063; if (Math.abs(k - (this.state.walkScale || 0)) > 0.001) this.setState({ walkScale: k }); } });   // walkOpacity follows: the embed fades in only once it's sized to the frame
     const watch = () => { const el = this.walkRef && this.walkRef.current; if (el) this.walkRO.observe(el); else this.walkTimer = setTimeout(watch, 100); };
     watch();
+    // Hero build (same idea as the Mixpanel hero): the gradient fades and settles in and keeps slowly breathing, then the clouds
+    // drift in softly, and a beat later the COACH wordmark fades up in place, from its centre outwards.
+    // Pieces come from the Figma frame (Sheps.Studio Brand, node 1162:42972), 3189x1595 units.
+    const wireCoachHero = () => document.querySelectorAll('img[src*="coach-hero.webp"]').forEach((img) => {
+      if (img._ch) return; img._ch = true;
+      const calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const W = 3189, H = 1595, P = 'assets/case-study/', t0 = performance.now();
+      if (!document.getElementById('coach-hero-kf')) { const st = document.createElement('style'); st.id = 'coach-hero-kf';
+        st.textContent = '@keyframes chBreathe{0%,100%{transform:scale(1);filter:hue-rotate(0deg) saturate(1)}50%{transform:scale(1.04);filter:hue-rotate(-8deg) saturate(1.1)}}'
+          + '@keyframes chFloat{0%,100%{transform:scale(1)}50%{transform:scale(1.025)}}'   /* swells from the frame edge it touches, so it never lifts off it */
+          + '@media (prefers-reduced-motion: reduce){[data-ch-alive]{animation:none !important}}';
+        document.head.appendChild(st); }
+      const wrap = document.createElement('span');
+      wrap.style.cssText = 'position:relative;display:block;width:100%;aspect-ratio:' + W + ' / ' + H + ';overflow:hidden;border-radius:8px;isolation:isolate;';
+      img.parentNode.insertBefore(wrap, img); wrap.appendChild(img);
+      const orig = img.getAttribute('src'); img.loading = 'eager'; img.onerror = () => { img.onerror = null; img.src = orig; img.style.opacity = '1'; };
+      img.src = P + 'coach-hero-plate.webp'; img.style.borderRadius = '0';
+      img.setAttribute('data-ch-alive', ''); img.style.animation = 'chBreathe 16s ease-in-out infinite'; img.style.willChange = 'transform, filter';
+      const piece = (src, x, y, w, h) => { const l = document.createElement('img'); l.src = P + src; l.alt = ''; l.setAttribute('aria-hidden', 'true'); l.decoding = 'async';
+        l.style.cssText = 'position:absolute;display:block;max-width:none;pointer-events:none;left:' + (x / W * 100) + '%;top:' + (y / H * 100) + '%;width:' + (w / W * 100) + '%;height:' + (h / H * 100) + '%;';
+        wrap.appendChild(l); return l; };
+      // the back clouds sit behind the wordmark, the right-hand cloud in front of it (as in the Figma frame)
+      const back = piece('coach-hero-clouds-back.webp', 0, 0, 1542, 1595);
+      // one wordmark image, shown five times, each copy cut down to one letter (C, O, A, C, H) so they can arrive one by one
+      const cuts = [0, 267, 543, 829, 1107, 1380], LW = 1380;
+      const letters = cuts.slice(0, 5).map((a, i) => { const l = piece('coach-logo.webp', 938, 694, LW, 273);
+        l.style.clipPath = 'inset(0 ' + ((LW - cuts[i + 1]) / LW * 100) + '% 0 ' + (a / LW * 100) + '%)'; return l; });
+      const front = piece('coach-hero-cloud-front.webp', 1914, 823, 1275, 772);
+      if (calm) return;
+      back.setAttribute('data-ch-alive', ''); front.setAttribute('data-ch-alive', '');
+      wrap.style.opacity = '0'; wrap.style.transform = 'scale(1.03)'; wrap.style.transition = 'opacity 0.83s ease, transform 1.15s cubic-bezier(0.2, 0.7, 0.2, 1)';   /* 15% faster (Alex, 2026-11-23) */
+      const hide = (el, dx, dy, blur) => { el.style.opacity = '0'; el.style.transform = 'translate(' + dx + '%,' + dy + '%)'; el.style.filter = 'blur(' + blur + 'px)'; el.style.willChange = 'opacity,transform,filter'; };
+      hide(back, -3, -2, 10); hide(front, 3, 3, 10); letters.forEach((l) => hide(l, 0, 6, 8));
+      const go = (el, delay, dur) => { el.style.transition = 'opacity ' + (dur * 0.9) + 's ease ' + delay + 'ms, transform ' + dur + 's cubic-bezier(0.2, 0.7, 0.2, 1) ' + delay + 'ms, filter ' + dur + 's ease ' + delay + 'ms';
+        el.style.opacity = '1'; el.style.transform = 'none'; el.style.filter = 'none'; };
+      let done = false;
+      const show = () => { if (done) return; done = true; window.removeEventListener('scroll', check); clearInterval(tick);
+        wrap.style.opacity = '1'; wrap.style.transform = 'none';
+        // the clouds drift in just after the gradient, then the wordmark follows a beat later
+        go(back, 595, 1.36); go(front, 697, 1.36);
+        letters.forEach((l, i) => go(l, 1190 + Math.abs(i - 2) * 77, 1.02));   // A first, then O/C, then the outer C/H
+        setTimeout(() => { back.style.transition = 'none'; front.style.transition = 'none'; back.style.transformOrigin = '0 50%'; front.style.transformOrigin = '100% 100%'; back.style.animation = 'chFloat 11s ease-in-out infinite'; front.style.animation = 'chFloat 13s ease-in-out -4s infinite'; }, 2210);
+      };
+      const check = () => { if (performance.now() - t0 < 765) return; const r = wrap.getBoundingClientRect(); if (r.height && r.top < window.innerHeight * 0.85) show(); };
+      window.addEventListener('scroll', check, { passive: true }); const tick = setInterval(check, 200); check();
+    });
+    wireCoachHero(); setTimeout(wireCoachHero, 600); setTimeout(wireCoachHero, 2000);
     import('./reveal.js').then((m) => { const run = () => m.reveal("[data-screen-label]:not([data-screen-label=\"Hero\"]) > *:not(canvas), [data-reveal-group] > *, [data-reveal], nav[aria-label=\"Contents\"]"); run(); setTimeout(run, 600); setTimeout(run, 2000); }).catch(() => {});
     this.onScroll = () => {
       let cur = this.nav[0][0];
@@ -303,6 +413,9 @@ class Component extends DCLogic {
     window.addEventListener('scroll', this.onScroll, { passive: true });
   }
   componentWillUnmount() {
+    if (this._flipW) clearTimeout(this._flipW); if (this._flipIO) this._flipIO.disconnect();
+    if (this.onFlipClick) { document.removeEventListener('click', this.onFlipClick); document.removeEventListener('keydown', this.onFlipClick); }
+    if (this._flipPop) { this._flipPop.remove(); this._flipPop = null; document.documentElement.style.overflow = ''; }
     this.vidIO && this.vidIO.disconnect(); this.vidMO && this.vidMO.disconnect();
     cancelAnimationFrame(this.loopRaf); window.removeEventListener('scroll', this.onScroll); }
   renderVals() {
@@ -311,7 +424,7 @@ class Component extends DCLogic {
     if (!this.walkRef) this.walkRef = React.createRef();
     if (!this.compVideoRef) this.compVideoRef = React.createRef();
     // Flip book: first spread is the cover; add exported PDF page images (one per spread) after it.
-    const flipPages = [1,2,3,4,5,6,7].map(n => 'assets/case-study/coach-primitive-0' + n + '.png').concat(Array.from({ length: 14 }, (_, n) => 'assets/case-study/coach-semantic-' + String(n).padStart(2, '0') + '.png'));
+    const flipPages = [1,2,3,4,5,6,7].map(n => 'assets/case-study/coach-primitive-0' + n + '.webp').concat(Array.from({ length: 14 }, (_, n) => 'assets/case-study/coach-semantic-' + String(n).padStart(2, '0') + '.webp'));
     const fi = Math.min(this.state.flipIdx || 0, flipPages.length - 1);
     const P = 'assets/case-study/placeholder.png';
     const tile = (height, label, img, pad) => ({ height, bg: '#E9E4E1', grow: '0 0 auto', minH: '0', ratio: height === 'auto' ? 'auto' : '712 / ' + parseFloat(height), label: label || '', img: img || '', alt: label || 'Case study image', pad: pad || (img ? '24px 2px 2px 24px' : '24px') });
@@ -327,7 +440,7 @@ class Component extends DCLogic {
         { cols: [{ basis: '100%', tiles: [Object.assign(tile('auto', '', '', '0'), { ratio: '2126 / 1217', bg: "url('assets/case-study/coach-research.webp?v=2') center / 100% 100% no-repeat", alt: 'Coach research' })] }] }, { cols: [{ basis: '100%', tiles: [Object.assign(tile('auto', '', '', '0'), { ratio: '2126 / 1217', bg: "url('assets/case-study/coach-user-flow-v2.webp') center / 100% 100% no-repeat", alt: 'Coach user flow' })] }] },
       ] },
       { id: 'checkins', title: 'Design', item: 'Brand and product, designed together', icon: icon('design-system'), body: "I designed Coach around simplicity and ease of use. As an AI-native product, it uses AI to keep the conversation going, nudging people to go deeper when an area of their journaling needs attention. Alongside the journal, Coach tracks the factors that shape mood: medication consistency, or moderating substances like cigarettes for anyone working to quit. Mood and energy act as markers for what's working and what isn't. Every entry feeds the AI coach, which reads across all the data to surface patterns and insights that would otherwise be missed. The AI steps in where it adds value, while journaling and tracking stay at the centre of the experience.", rows: [
-        { cols: [{ basis: '100%', tiles: [Object.assign(tile('auto', '', '', '0'), { walk: true, alt: 'Coach app walkthrough' })] }] }, { cols: [{ basis: STACK, tiles: [Object.assign(tile('280.968px', '', '', '0'), { appIcon: true, ratio: 'auto', grow: '1 1 0', minH: '200px' }), Object.assign(tile('auto', '', '', '0'), { ratio: 'auto', grow: '1 1 0', minH: '200px', video: 'assets/case-study/coach-toggle-loop.mp4', alt: 'Coach toggle interaction' })] }, { basis: STACK, tiles: [Object.assign(tile('auto', '', '', '0'), { ratio: '1095 / 1164', grow: '1 0 auto', video: 'assets/case-study/coach-longpress.mp4', alt: 'Coach long-press interaction' })] }] }, { cols: [{ basis: '100%', tiles: [Object.assign(tile('auto', '', '', '0'), { ratio: '2126 / 1216', bg: "url('assets/case-study/coach-device-screens-v3.webp') center / 100% 100% no-repeat", alt: 'Coach app screens' })] }] },
+        { cols: [{ basis: '100%', tiles: [Object.assign(tile('auto', '', '', '0'), { walk: true, alt: 'Coach app walkthrough' })] }] }, { cols: [{ basis: STACK, tiles: [Object.assign(tile('280.968px', '', '', '0'), { appIcon: true, ratio: 'auto', grow: '1 1 0', minH: '200px' }), Object.assign(tile('auto', '', '', '0'), { ratio: 'auto', grow: '1 1 0', minH: '200px', video: 'assets/case-study/coach-toggle-loop.mp4', alt: 'Coach toggle interaction' })] }, { basis: STACK, tiles: [Object.assign(tile('auto', '', '', '0'), { ratio: '1095 / 1164', grow: '1 0 auto', video: 'assets/case-study/coach-longpress.mp4', alt: 'Coach long-press interaction' })] }] }, { cols: [{ basis: '100%', tiles: [Object.assign(tile('auto', '', '', '0'), { ratio: '2126 / 1216', bg: "url('assets/case-study/coach-device-screens-v5.webp') center / 100% 100% no-repeat", alt: 'Coach app screens' })] }] },
       ] },
       { id: 'journal', title: 'Token system', item: 'Raw values, mapped to purpose', icon: icon('design-system'), body: "Token building is where the design starts becoming code. Primitives hold the raw values: color, type, spacing and radius. Semantic tokens reference those primitives and name their purpose.", rows: [
         { cols: [{ basis: STACK, tiles: [Object.assign(tile('auto', '', '', '0'), { fill: 'assets/case-study/coach-token-flow.webp', ratio: '1571 / 1669', alt: 'Token flow: primitive tokens to pages' })] }, { basis: STACK, tiles: [Object.assign(tile('auto', '', '', '0'), { fill: 'assets/case-study/coach-token-studio.webp', ratio: '1571 / 1669', alt: 'Tokens Studio JSON' })] }] },
@@ -347,10 +460,10 @@ class Component extends DCLogic {
       flipCover: false, flipPage: flipPages[fi] || '', flipAlt: fi < 7 ? 'Primitive tokens, page ' + (fi + 1) : 'Semantic tokens, page ' + (fi - 6),
       flipAtStart: fi === 0, flipAtEnd: fi === flipPages.length - 1,
       flipPrevOpacity: 0.7, flipNextOpacity: 0.7, flipPrevHover: 1, flipNextHover: 1,
-      flipPrev: () => this.setState({ flipIdx: (fi - 1 + flipPages.length) % flipPages.length }),
-      flipNext: () => this.setState({ flipIdx: (fi + 1) % flipPages.length }),
+      flipPrev: () => this.flipGo(-1, (fi - 1 + flipPages.length) % flipPages.length),
+      flipNext: () => this.flipGo(1, (fi + 1) % flipPages.length),
       compVideoRef: this.compVideoRef,
-      walkRef: this.walkRef, walkSrc: 'Coach Walkthrough.dc.html', walkScale: this.state.walkScale || 0.5,
+      walkRef: this.walkRef, walkSrc: 'Coach Walkthrough.dc.html', walkScale: this.state.walkScale || 0.5, walkVis: this.state.walkScale ? 'visible' : 'hidden',
       tags: ['UX research', 'Product design', 'Agentic design system', 'Agent contract', 'Product build', 'AI tooling'],
       sections: sections.filter(s => s.id !== 'designsystem'), // AI tooling hidden for now
       menu: this.nav.map(([id, label, ic]) => ({

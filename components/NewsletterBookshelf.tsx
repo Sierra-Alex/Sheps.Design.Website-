@@ -49,7 +49,7 @@ declare global { interface Window { mixpanel?: { track: (event: string, props?: 
 //   height   Height of every book on the shelf in px (default 360); width and text scale with it
 
 const NB_FONT = "'Inter',sans-serif"
-const NB_PALETTE = ["#E9E4E1", "#CAE9DF", "#131313", "#DEEB2C", "#F7F3F1", "#2A2A2A"]
+const NB_PALETTE = ["#E9E4E1", "#CAE9DF", "#131313", "#D7E902", "#F7F3F1", "#2A2A2A"]
 const NB_KF = "@keyframes nb-rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}@font-face{font-family:'ABC Arizona Text';src:url('src/assets/fonts/ABCArizonaText-Light.otf') format('opentype');font-weight:300;font-style:normal;font-display:swap}"
 const NB_SERIF = "'ABC Arizona Text', Georgia, serif"   // series titles (Bits and Pieces)
 const NB_EASE = "cubic-bezier(0.65, 0, 0.25, 1)"
@@ -406,7 +406,7 @@ function NewsletterBookshelf({ items, brand = "", onSelect, ink = "#131313", hei
                                     visibility: away ? "hidden" : "visible",
                                 }}>
                                 <NbSpine item={item} b={b} brand={brand} f={b.sc} />
-                                {focus === id ? <span aria-hidden="true" style={{ position: "absolute", inset: 0, borderRadius: "inherit", boxShadow: "inset 0 0 0 2px " + (b.dark ? "#DEEB2C" : "#131313") }}></span> : null}
+                                {focus === id ? <span aria-hidden="true" style={{ position: "absolute", inset: 0, borderRadius: "inherit", boxShadow: "inset 0 0 0 2px " + (b.dark ? "#D7E902" : "#131313") }}></span> : null}
                             </button>
                         </div>
                     )
