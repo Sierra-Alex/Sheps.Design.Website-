@@ -8,18 +8,23 @@
 //   Every event carries page_name ("Home", "Mixpanel case study"…) — use it for funnels instead of Current URL.
 //   Only tracks on the live domain, never in previews/Vercel branch URLs or embedded iframes.
 (function () {
-  if (window.mixpanel && window.mixpanel.__SV) return;
+  /* support.js can run this file twice per page (helmet re-render); the real Mixpanel object drops __SV, so guard with our own flag or every event doubles */
+  if (window.__shepsAnalytics) return;
+  window.__shepsAnalytics = true;
   if (!/^(www\.)?sheps\.(studio|design)$/.test(location.hostname) || window.top !== window.self) return;
   var PAGES = { '/': 'Home', '/mixpanel': 'Mixpanel case study', '/coach': 'Coach case study', '/insights': 'Insights case study', '/highfive': 'Highfive case study', '/agentic-systems': 'Agentic systems', '/mixpanel-rebrand': 'Mixpanel Rebrand case study', '/coach-walkthrough': 'Coach walkthrough', '/cv': 'CV', '/verdant-orb': 'Verdant Orb', '/tools': 'Tools hub', '/tools/ascii-filter': 'ASCII Filter', '/tools/hex-alpha': 'Hex Alpha Calculator', '/tools/ease-lab': 'Ease Lab', '/tools/pdf-viewer': 'PDF Viewer', '/tools/ds-layers': 'Design System Layers', '/tools/stack': 'Stack', '/tools/inflate': 'Inflate' };
   var path = location.pathname.replace(/\.html$/, '').replace(/\/index$/, '/').replace(/(.)\/$/, '$1') || '/';
   var PAGE_NAME = PAGES[path] || path.replace(/^\//, '').replace(/-/g, ' ');
   var TOKEN = '22b0e0ec324b760a60f50783cb3f0ca2';
   var CONFIG = {
-    track_pageview: false, autocapture: true, persistence: 'localStorage', api_host: 'https://api-js.mixpanel.com',
+    // autocapture's own pageview fires before loaded() and carries the PREVIOUS page's persisted page_name, so it's off; we send one page view ourselves.
+    track_pageview: false, autocapture: { pageview: false }, persistence: 'localStorage', api_host: 'https://api-js.mixpanel.com',
     // Session Replay: record every session; public portfolio, so show text and images instead of masking them.
     record_sessions_percent: 100, record_heatmap_data: true, record_mask_text_selector: '', record_block_selector: '',
     loaded: function (m) {
-      m.register({ page_name: PAGE_NAME, page_path: path });
+      // page_name/page_path are per page: never persist them, or the next page's early events inherit this page's name.
+      m.unregister('page_name'); m.unregister('page_path');
+      m.register({ page_name: PAGE_NAME, page_path: path }, { persistent: false });
       m.track_pageview({ page_name: PAGE_NAME, page_path: path });
       // Strip fbclid/utm/etc. once Mixpanel has read them, so later events log a clean URL.
       if (location.search) try { history.replaceState(history.state, '', location.pathname + location.hash); } catch (e) {}
