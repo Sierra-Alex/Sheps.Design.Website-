@@ -92,12 +92,47 @@
   .saved .x{width:22px;height:22px;flex:none;border-radius:50%;border:1px solid var(--line);background:#fff;cursor:pointer;line-height:0;padding:0;display:inline-flex;align-items:center;justify-content:center;color:var(--muted)}
   .saved .x:hover{border-color:#B3261E;color:#B3261E}
   .empty{font-size:11px;color:var(--faint)}
+  .tt{font-family:var(--mono);font-size:10px;color:var(--muted);margin-left:4px}
+  .steps{display:grid;grid-template-columns:repeat(auto-fill,minmax(34px,1fr));gap:6px}
+  .steps .pill{padding:0;font-family:var(--mono)}
+  .saved .item .set{height:22px;padding:0 9px;font-size:10px;flex:none}
+  .saved .item.cur{border-color:var(--ink)}
+  .note-btn{align-self:flex-start;padding:0;border:0;background:none;font-size:11px;color:var(--muted);cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}
+  .note-btn:hover{color:var(--ink)}
+  .saved .item .nm{flex:1 0 82px;min-width:0;height:24px;padding:0 4px;margin-left:-4px;border:1px solid transparent;border-radius:3px;background:transparent;font:inherit;font-size:12px;outline:none;cursor:text}
+  .saved .item .nm:hover,.saved .item .nm:focus{border-color:var(--line);background:#fff}
+  .links{display:flex;justify-content:space-between;align-items:center;font-size:11px}
+  .pill.export{background:#D7E902;border-color:#D7E902;font-weight:500;padding:0 14px}
+  .pill.export:hover{background:#DDEC2A;border-color:#DDEC2A}
+  .xp-card{max-width:600px;display:flex;flex-direction:column;gap:12px;background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none;border-color:var(--line)}
+  .xp-card .lead{margin:0}
+  .xp-h{display:flex;flex-direction:column;gap:2px;font-size:12px;font-weight:600;padding-top:4px}
+  .xp-h .note{font-weight:400}
+  .xp-roles{display:block}
+  .xp-base{display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:center}
+  .xp-dur{height:34px;display:inline-flex;align-items:center;padding:0 12px;border:1px solid var(--line);border-radius:4px;background:#fff;font:12px var(--mono)}
+  .xp-name{display:flex;align-items:center;height:34px;border:1px solid var(--line);border-radius:4px;background:#fff;padding:0 10px;font:12px var(--mono);color:var(--muted)}
+  .xp-name:focus-within{border-color:var(--ink)}
+  .xp-name input{flex:1;min-width:0;border:0;outline:none;background:transparent;font:inherit;color:var(--ink);padding:0}
+  .xp-sugg{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .xp-sugg .pill{height:26px;padding:0 10px;font-family:var(--mono)}
+  .xp-sugg .pill.rec{border-color:var(--ink)}
+  .xp-use{font-size:11px;color:var(--muted);margin-top:6px;min-height:15px}
+  .xp-role input{margin:0;accent-color:#131313}
+  .xp-role select{height:30px;border:1px solid var(--line);border-radius:4px;background:#fff;font:11px var(--mono);padding:0 6px;min-width:0}
+  .xp-role.off select{opacity:.4}
+  .xp-tabs{display:flex;gap:6px;padding-top:6px;border-top:1px solid var(--line)}
+  .xp-out{margin:0;max-height:220px;overflow:auto;padding:12px;background:#fff;border:1px solid var(--line);border-radius:4px;font:11px/1.55 var(--mono);white-space:pre-wrap;word-break:break-word}
+  .xp-actions{display:flex;gap:6px;flex-wrap:wrap}
+  .xp-actions .pill{height:32px;padding:0 14px}
+  @media (max-width:560px){ .xp-base{grid-template-columns:1fr} }
 
   /* ---------- main ---------- */
   main{flex:1;display:flex;flex-direction:column;min-width:0}
   .bar{min-height:52px;flex:0 0 auto;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px;padding:8px 16px;flex-wrap:wrap}
   .bar .lbl2{font-size:10px;color:var(--muted);letter-spacing:.02em}
   .bar .btns{display:flex;gap:6px;margin-left:6px;flex-wrap:wrap}
+  .bar .sep{width:1px;height:20px;background:var(--line);margin:0 6px}
   .bar .right{margin-left:auto;display:flex;align-items:center;gap:14px}
   .status{font-size:10px;color:var(--ink)}
   .pill.cp{display:inline-flex;align-items:center;gap:8px}
@@ -111,6 +146,15 @@
   .card{position:relative;background:#fff;border-radius:8px;overflow:hidden;box-shadow:0 1px 0 rgba(28,27,25,.04),0 10px 30px rgba(30,28,25,.08)}
   .cap{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:10px;font-weight:600;letter-spacing:.02em;color:var(--muted);padding:0 4px}
   .cap span:last-child{color:var(--ink);font-family:var(--mono);font-weight:400;letter-spacing:0;font-size:11px}
+  .bz{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+  .bz input{height:34px;padding:0 4px;border:1px solid var(--line);border-radius:4px;background:#fff;font:400 12px var(--mono);text-align:center;outline:none;min-width:0}
+  .bz input:focus{border-color:var(--ink)}
+  .durin{display:inline-flex;align-items:center;gap:3px;height:26px;padding:0 6px;border:1px solid var(--line);border-radius:4px;background:#fff;font:400 11px var(--mono);color:var(--muted);vertical-align:middle}
+  .durin:focus-within{border-color:var(--ink)}
+  .durin input{width:38px;border:0;outline:none;background:transparent;font:400 12px var(--mono);color:var(--ink);text-align:right;padding:0}
+  .bz input{width:44px;height:26px;padding:0 4px;border:1px solid var(--line);border-radius:4px;background:#fff;font:inherit;text-align:center;outline:none}
+  .bz input:focus{border-color:var(--ink)}
+  .bz .bzcopy{height:26px;margin-left:8px;padding:0 10px}
 
   #track{position:relative;height:74px;margin:14px 14px 0;border-radius:12px;background:var(--bg);border:1px solid var(--line);touch-action:none}
   #track::before{content:'';position:absolute;left:36px;right:35px;top:50%;border-top:1px dashed var(--dash)}
@@ -130,6 +174,7 @@
   .patsel:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
   .ph-head .dot{width:18px;height:18px;border-radius:50%;border:1px solid var(--line)}
   .hero{margin:0 16px 14px;height:116px;border-radius:16px;background:var(--pill);position:relative}
+  #heroB{position:absolute;top:0;left:calc(100% + 24px);width:100%;height:100%;border-radius:16px;background:var(--line)}
   .hero .t{position:absolute;left:14px;bottom:12px;font-size:12px;font-weight:500;color:var(--ink)}
   #heartBtn{position:absolute;right:10px;bottom:10px;width:38px;height:38px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(30,28,25,.1)}
   .row{height:46px;border-radius:8px;background:var(--bg);margin:0 16px 8px;display:flex;align-items:center;gap:10px;padding:0 12px}
@@ -210,57 +255,37 @@ body{padding-top:76px}
     <div class="brand"><b>ease lab<span>.</span></b><button type="button" id="saLink" style="margin-left:auto;align-self:center">About</button></div>
     <div class="scroll">
 
-      <div class="sec-h"><span>Curve</span><button type="button" class="info-i" aria-label="What is Curve?" aria-describedby="tip-1"><svg width="6" height="8" viewBox="0 0 6 8" aria-hidden="true" style="display:block"><circle cx="3" cy="1.1" r=".75" fill="currentColor"/><path d="M3 3.2V7.5" stroke="currentColor" stroke-width="1" stroke-linecap="round"/></svg></button><span class="info-tip" role="tooltip" id="tip-1">Start from a preset or drag the two handles on the graph. A handle above the end line overshoots; below the start line it winds up first.</span></div>
-      <div class="sec">
-        <div class="quick" id="presets">
-          <button type="button" class="pill" data-c="0.25,0.1,0.25,1">Ease</button>
-          <button type="button" class="pill on" data-c="0.2,0.8,0.2,1">Snappy</button>
-          <button type="button" class="pill" data-c="0.65,0,0.35,1">In-out</button>
-          <button type="button" class="pill" data-c="0.34,1.56,0.64,1">Bouncy</button>
-          <button type="button" class="pill" data-c="0.5,0,0.75,0">Ease-in</button>
-          <button type="button" class="pill" data-c="0.6,0,0.9,0.4">Sluggish</button>
-        </div>
-        <div class="ctl">
-          <div class="ctl-row"><span>Duration</span><span id="durOut">320ms</span></div>
-          <input type="range" id="dur" min="100" max="1200" step="10" value="320" aria-label="Duration">
-        </div>
-      </div>
-
-      <div class="sec-h"><span>Role</span><button type="button" class="info-i" aria-label="What is Role?" aria-describedby="tip-2"><svg width="6" height="8" viewBox="0 0 6 8" aria-hidden="true" style="display:block"><circle cx="3" cy="1.1" r=".75" fill="currentColor"/><path d="M3 3.2V7.5" stroke="currentColor" stroke-width="1" stroke-linecap="round"/></svg></button><span class="info-tip" role="tooltip" id="tip-2">The semantic job of the token. Enter is for things arriving, exit for leaving, move for things crossing the screen, emphasis for celebratory moments.</span></div>
+      <div class="sec-h"><span>Preview as</span></div>
       <div class="sec">
         <div class="quick four" id="roles">
           <button type="button" class="pill on" data-r="enter">Enter</button>
           <button type="button" class="pill" data-r="exit">Exit</button>
           <button type="button" class="pill" data-r="move">Move</button>
-          <button type="button" class="pill" data-r="emphasis">Emph.</button>
+          <button type="button" class="pill" data-r="emphasis">Emphasis</button>
         </div>
-        <div class="note" id="roleNote"></div>
-        <div class="warn" id="warn" aria-live="polite"></div>
       </div>
 
-      <div class="sec-h"><span>Token</span><button type="button" class="info-i" aria-label="What is Token?" aria-describedby="tip-3"><svg width="6" height="8" viewBox="0 0 6 8" aria-hidden="true" style="display:block"><circle cx="3" cy="1.1" r=".75" fill="currentColor"/><path d="M3 3.2V7.5" stroke="currentColor" stroke-width="1" stroke-linecap="round"/></svg></button><span class="info-tip" role="tooltip" id="tip-3">Name the curve and save it. Saved tokens stay in this browser; click one to load it back.</span></div>
+      <div class="sec-h"><span>Curve</span></div>
       <div class="sec">
         <div class="ctl">
-          <span class="lbl">Name</span>
-          <input class="field" type="text" id="tokName" value="ease-snappy" spellcheck="false" autocomplete="off" aria-label="Token name">
+          <div class="ctl-row"><span>cubic-bezier <span class="tt" id="capCurve"></span></span><button type="button" class="note-btn" id="bzCopy">Copy</button></div>
+          <div class="bz" role="group" aria-label="Curve values"><input data-i="0" inputmode="decimal" aria-label="x1"><input data-i="1" inputmode="decimal" aria-label="y1"><input data-i="2" inputmode="decimal" aria-label="x2"><input data-i="3" inputmode="decimal" aria-label="y2"></div>
         </div>
-        <button type="button" class="save" id="save">Save token</button>
-        <div class="saved" id="saved" aria-live="polite"></div>
+        <div class="ctl">
+          <div class="ctl-row"><span>Duration</span><span><label class="durin"><input id="durOut" value="320" inputmode="numeric" aria-label="Duration in milliseconds"><span>ms</span></label><button type="button" class="note-btn" id="durCopy" style="margin-left:10px;font-family:'Inter',system-ui,sans-serif">Copy</button></span></div>
+          <input type="range" id="dur" min="50" max="1200" step="10" value="320" aria-label="Duration">
+        </div>
+        <div class="warn" id="warn" aria-live="polite"></div>
         <a href="/tools/" style="font-size:11px;align-self:flex-start">All Sheps.Studio tools</a>
       </div>
+
 
     </div>
   </aside>
 
   <main>
     <div class="bar">
-      <span class="lbl2">COPY</span>
-      <div class="btns">
-        <button class="pill" data-copy="dtcg">json</button>
-        <button class="pill" data-copy="css">css</button>
-        <button class="pill" data-copy="framer">framer motion</button>
-      </div>
-      <div class="right"><span class="status" id="status"></span></div>
+      <div class="right"><span class="status" id="status" aria-live="polite"></span><button type="button" class="pill export" id="exportBtn" aria-haspopup="dialog">Export tokens</button></div>
     </div>
 
     <div class="stage">
@@ -276,19 +301,14 @@ body{padding-top:76px}
               <span><i style="width:10px;height:10px;border-radius:50%;border:1.5px solid var(--ink);background:#fff"></i>Drag handles</span>
             </div>
           </div>
-          <div class="cap"><span>Curve</span><span id="capCurve"></span></div>
         </div>
         <div class="pane">
           <div id="phone">
             <div class="ph-head"><span aria-hidden="true">Preview</span>
               <select id="patSel" class="patsel" aria-label="UI pattern to preview">
-                <option value="modal">Modal</option>
                 <option value="sheet" selected>Sheet</option>
-                <option value="toast">Toast</option>
-                <option value="list">List</option>
-                <option value="like">Like</option>
               </select></div>
-            <div class="hero">
+            <div class="hero" id="hero"><div id="heroB" aria-hidden="true"></div>
               <div id="heartBtn"><svg id="heart" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#131313" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 12.6 12 20l-7.5-7.4A5 5 0 1 1 12 6a5 5 0 1 1 7.5 6.6Z"/></svg></div>
             </div>
             <div id="list">
@@ -323,11 +343,31 @@ body{padding-top:76px}
     <p class="lead">Find an easing curve by feel instead of by numbers, then save it as a motion token.</p>
     <ol>
       <li><b>Flick the ball</b> toward the target. How hard you throw sets a spring, and a matching cubic-bezier is fitted to it.</li>
-      <li><b>Shape the curve</b> by dragging the two handles, or start from a preset. Adjust duration with the slider.</li>
-      <li><b>Pick a role</b>: enter, exit, move or emphasis. The preview plays your curve in that job on a modal, sheet, toast, list or like button.</li>
-      <li><b>Save and copy</b>: name the token, save it, and copy it as JSON for Tokens Studio, CSS variables or Framer Motion.</li>
+      <li><b>Shape the curve</b> by dragging the two handles, or type the four values. Adjust duration with the slider.</li>
+      <li><b>Preview it</b> as an enter, exit, move or emphasis. Each one offers UI that suits it: modals and sheets for enter and exit, reordering and carousels for move, a like button for emphasis.</li>
+      <li><b>Export</b>: name the easing and, if you like, give the pairing a semantic name (enter, exit, hover…), then copy it as Figma text, Tokens Studio JSON or CSS.</li>
     </ol>
     <div class="meta"><span>v1.0</span><span>A Sheps.Studio tool</span></div>
+  </div>
+</div>
+
+<div class="about xp" id="xp" role="dialog" aria-modal="true" aria-labelledby="xpTitle" aria-hidden="true">
+  <div class="about-card xp-card">
+    <button type="button" class="about-x" id="xpX" aria-label="Close"><svg width="10" height="10" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M1 1 L13 13 M13 1 L1 13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path></svg></button>
+    <h2 id="xpTitle">Export tokens</h2>
+    <p class="lead">Turn the duration and curve you've tuned into tokens, then copy them for Figma, Tokens Studio or code.</p>
+    <div class="xp-h"><span>Base tokens</span><span class="note">Your current duration and curve. Name the easing.</span></div>
+    <div class="xp-base"><span class="xp-dur" id="xpDur"></span><label class="xp-name"><span>easing.</span><input id="xpEase" spellcheck="false" autocomplete="off" aria-label="Easing token name"></label></div>
+    <div class="xp-h"><span>Semantic name</span><span class="note">Optional. What job is this pairing for? Pick a suggestion or type your own.</span></div>
+    <div class="xp-roles" id="xpRoles"></div>
+    <div class="xp-tabs" role="tablist" aria-label="Export format">
+      <button type="button" class="pill on" role="tab" data-fmt="figma" aria-selected="true">Figma text</button>
+      <button type="button" class="pill" role="tab" data-fmt="ts" aria-selected="false">Tokens Studio</button>
+      <button type="button" class="pill" role="tab" data-fmt="css" aria-selected="false">CSS</button>
+    </div>
+    <p class="note" id="xpHow"></p>
+    <pre class="xp-out" id="xpOut" tabindex="0"></pre>
+    <div class="xp-actions" id="xpActions"></div>
   </div>
 </div>
 <script>
@@ -358,7 +398,8 @@ ball.addEventListener('pointermove', e => {
 });
 ball.addEventListener('pointerup', () => { if (!dragging) return; dragging = false; mode === 'flick' ? doFlick() : doTrace(); });
 
-function setDur(ms) { durMs = Math.max(100, Math.min(1200, Math.round(ms / 10) * 10)); dur.value = durMs; $('durOut').textContent = durMs + 'ms'; }
+function setDur(ms) { durMs = Math.max(50, Math.min(1200, Math.round(ms / 5) * 5)); dur.value = durMs; showDur(); }
+function showDur() { const o = $('durOut'); if (document.activeElement !== o) o.value = durMs; }
 
 function doFlick() {
   const n = pts.length, la = pts[n - 1]; let i = n - 1;
@@ -428,21 +469,12 @@ function warn() {
   if (role === 'exit' && (fit[1] > 1.05 || fit[3] > 1.05)) return 'A bounce on exit tends to feel odd.';
   return '';
 }
-function tokName() { return ($('tokName').value || nameFor(fit)).trim().replace(/\s+/g, '-'); }
-function cssText() { return '--motion-' + role + '-easing: ' + ez() + ';\n--motion-' + role + '-duration: ' + durMs + 'ms;'; }
-function dtcg() {
-  const easing = { $type: 'cubicBezier', $value: fit.map(v => +f2(v)), $description: tokName() };
-  return JSON.stringify({ motion: { [role]: { easing, duration: { $type: 'duration', $value: durMs + 'ms' } } } }, null, 2);
-}
-function framer() { return 'transition={{ duration: ' + (durMs / 1000).toFixed(2) + ', ease: [' + fit.map(f2).join(', ') + '] }}'; }
 function report() {
-  if (!nameTouched) $('tokName').value = nameFor(fit);
   $('warn').textContent = warn();
   $('capCurve').textContent = nameFor(fit);
-  $('roleNote').textContent = ROLE_NOTE[role]; 
+  document.querySelectorAll('.bz input').forEach(inp => { if (document.activeElement !== inp) inp.value = +f2(fit[+inp.dataset.i]); });
   draw();
 }
-$('tokName').addEventListener('input', () => { nameTouched = true; });
 
 function draw() {
   const dpr = Math.min(window.devicePixelRatio || 1, 2), w = cv.clientWidth, h = cv.clientHeight;
@@ -495,13 +527,22 @@ function endH() { if (hDrag < 0) return; hDrag = -1; draw(); replayBall(); play(
 cv.addEventListener('pointerup', endH); cv.addEventListener('pointercancel', endH);
 
 function clearPresets() { document.querySelectorAll('#presets .pill').forEach(b => b.classList.remove('on')); }
-document.querySelectorAll('#presets .pill').forEach(b => b.onclick = () => {
-  fit = b.dataset.c.split(',').map(Number); edited = true; nameTouched = false; onIn('#presets', b); report(); replayBall(); play(last);
-});
-document.querySelectorAll('#roles .pill').forEach(b => b.onclick = () => { role = b.dataset.r; onIn('#roles', b); report(); play(last); });
-dur.oninput = () => { durMs = +dur.value; $('durOut').textContent = durMs + 'ms'; report(); };
+document.querySelectorAll('#roles .pill').forEach(b => b.onclick = () => { role = b.dataset.r; onIn('#roles', b); report(); fillPats(); play(last); });
+dur.oninput = () => { durMs = +dur.value; showDur(); report(); };
+$('durOut').onchange = () => { const v = Math.round(parseFloat($('durOut').value)); if (!isNaN(v)) { durMs = Math.max(50, Math.min(1200, v)); dur.value = durMs; } $('durOut').value = durMs; report(); replayBall(); play(last); };
+$('durOut').onkeydown = e => { if (e.key === 'Enter') e.target.blur(); else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); const st = e.shiftKey ? 50 : 10; $('durOut').value = Math.max(50, Math.min(1200, (parseFloat($('durOut').value) || durMs) + (e.key === 'ArrowUp' ? st : -st))); $('durOut').onchange(); } };
 dur.onchange = () => { replayBall(); play(last); };
 
+document.querySelectorAll('.bz input').forEach(inp => {
+  inp.onchange = () => {
+    const i = +inp.dataset.i, v = parseFloat(inp.value);
+    if (!isNaN(v)) { fit[i] = Math.round((i % 2 ? Math.max(LO, Math.min(HI, v)) : Math.max(0, Math.min(1, v))) * 100) / 100; edited = true; samples = null; clearPresets(); }
+    inp.value = +f2(fit[i]); report(); replayBall(); play(last);
+  };
+  inp.onkeydown = e => { if (e.key === 'Enter') inp.blur(); };
+});
+$('bzCopy').onclick = () => copy($('bzCopy'), ez(), ez());
+$('durCopy').onclick = () => copy($('durCopy'), durMs + 'ms', durMs + 'ms');
 let stT = null;
 function status(t) { $('status').textContent = t; clearTimeout(stT); stT = setTimeout(() => { $('status').textContent = ''; }, 1600); }
 function copy(btn, text, label) {
@@ -512,38 +553,106 @@ function fallback(text, done) {
   const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'absolute'; ta.style.left = '-9999px';
   document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch (e) {} ta.remove();
 }
-const COPY = { css: cssText, dtcg, framer };
-document.querySelectorAll('[data-copy]').forEach(b => b.onclick = () => copy(b, COPY[b.dataset.copy](), b.dataset.copy === 'dtcg' ? 'JSON' : b.dataset.copy === 'css' ? 'CSS' : 'Framer Motion'));
-
-let saved = [];
-try { saved = JSON.parse(localStorage.getItem('easeLabTokens') || '[]'); } catch (e) { saved = []; }
-function persist() { try { localStorage.setItem('easeLabTokens', JSON.stringify(saved)); } catch (e) {} }
-function mini(c) {
-  const N = 24, p = []; for (let i = 0; i <= N; i++) { const q = bz(c, i / N); p.push((2 + q[0] * 18).toFixed(1) + ',' + (18 - (q[1] + 0.3) / 1.9 * 16).toFixed(1)); }
-  return '<svg width="22" height="20" viewBox="0 0 22 20" aria-hidden="true" style="flex:none"><polyline points="' + p.join(' ') + '" fill="none" stroke="#131313" stroke-width="1.4"/></svg>';
+/* Export: the current duration and curve become one base duration and one base easing; the popup asks which jobs use the pair. */
+const esc = s => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+const slug = s => String(s).toLowerCase().trim().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '').replace(/-+/g, '-').replace(/^-|-$/g, '');
+const cv4 = c => c.map(v => +f2(v));
+let fmt = 'figma', easeName = '', easeNamed = false, namedFor = '';
+const curveKey = () => fit.map(f2).join(',');
+function defaultName() { return slug(nameFor(fit).replace(/^ease-(?!in\b|out\b|in-out\b)/, '')) || 'curve'; }
+function eName() { return slug(easeName) || defaultName(); }
+/* Common semantic jobs; the ones that suit the current curve and duration are suggested first. */
+const SUGG = [
+  ['enter', 'Things arriving: modals, sheets, toasts'], ['exit', 'Things leaving'], ['move', 'Moving from A to B'],
+  ['expand', 'Opening: accordions, menus'], ['collapse', 'Closing: accordions, menus'], ['fade', 'Opacity changes'],
+  ['hover', 'Small state changes on hover'], ['press', 'Feedback on tap or click'], ['emphasis', 'A pop or nudge for attention'],
+  ['page', 'Full page or view transitions']
+];
+const USE = Object.fromEntries(SUGG);
+let semName = '', semTouched = false;
+function suggest() {
+  const c = fit, fast = durMs <= 160, slow = durMs >= 400;
+  const bouncy = c[1] > 1.05 || c[3] > 1.05, easeIn = c[3] < 0.85 && c[1] < 0.3, inOut = c[0] > 0.3 && c[2] < 0.5 && c[1] < 0.3 && !easeIn;
+  let top;
+  if (bouncy) top = ['emphasis', 'press'];
+  else if (easeIn) top = fast ? ['exit', 'collapse'] : ['exit', 'collapse', 'fade'];
+  else if (inOut) top = slow ? ['page', 'move'] : ['move', 'expand'];
+  else top = fast ? ['hover', 'press', 'fade'] : slow ? ['enter', 'expand', 'page'] : ['enter', 'expand'];
+  if (role && !top.includes(role)) top = top.concat(role);
+  return top.concat(SUGG.map(x => x[0]).filter(k => !top.includes(k)));
 }
-const esc = s => s.replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
-function renderSaved() {
-  const box = $('saved'); box.innerHTML = '';
-  if (!saved.length) { box.innerHTML = '<div class="empty">No saved tokens yet.</div>'; return; }
-  saved.forEach((s, i) => {
-    const row = document.createElement('div'); row.className = 'item'; row.tabIndex = 0; row.setAttribute('role', 'button');
-    row.innerHTML = mini(s.c) + '<span class="r">' + s.role + '</span><span class="n">' + esc(s.name) + '</span><span class="d">' + s.d + 'ms</span><button type="button" class="x" aria-label="Remove ' + esc(s.name) + '"><svg width="8" height="8" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"><path d="M1.5 1.5l7 7M8.5 1.5l-7 7"/></svg></button>';
-    const load = () => {
-      fit = s.c.slice(); setDur(s.d); role = s.role; onIn('#roles', document.querySelector('#roles [data-r="' + s.role + '"]'));
-      $('tokName').value = s.name; nameTouched = true; edited = true; springInfo = ''; samples = null; clearPresets(); report(); replayBall(); play(last);
-    };
-    row.onclick = ev => { if (ev.target.closest('.x')) { saved.splice(i, 1); persist(); renderSaved(); return; } load(); };
-    row.onkeydown = ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); load(); } };
-    box.appendChild(row);
+const semKey = () => String(semName).toLowerCase().trim().replace(/\s+/g, '-').replace(/[^a-z0-9.-]/g, '').replace(/\.+/g, '.').replace(/^[.-]+|[.-]+$/g, '');
+function renderRoles() {
+  $('xpDur').textContent = 'duration.' + durMs + ' · ' + durMs + 'ms';
+  if (!easeNamed || namedFor !== curveKey()) { easeName = defaultName(); easeNamed = false; namedFor = curveKey(); }
+  $('xpEase').value = easeName;
+  const order = suggest(), recN = order.indexOf(role) > -1 && order.indexOf(role) < 3 ? 3 : 2;
+  if (!semTouched) semName = order[0];
+  $('xpRoles').innerHTML = '<label class="xp-name"><span>motion.</span><input id="xpSem" spellcheck="false" autocomplete="off" placeholder="' + order[0] + '" aria-label="Semantic token name"></label>'
+    + '<div class="xp-sugg" role="group" aria-label="Suggested names">' + order.map((k, i) => '<button type="button" class="pill' + (i < recN ? ' rec' : '') + '" data-k="' + k + '" title="' + USE[k] + '">' + k + '</button>').join('') + '</div>'
+    + '<div class="xp-use" id="xpUse"></div>';
+  const inp = $('xpSem'); inp.value = semName;
+  const sync = () => { const k = semKey(); $('xpUse').textContent = k ? (USE[k] ? USE[k] + '.' : 'Custom name.') + ' Leave empty to export base tokens only.' : 'No semantic token. Only base tokens will be exported.'; $('xpRoles').querySelectorAll('.xp-sugg .pill').forEach(b => b.classList.toggle('on', b.dataset.k === k)); renderOut(); };
+  inp.oninput = () => { semName = inp.value; semTouched = true; sync(); };
+  inp.onchange = () => { semName = semKey(); inp.value = semName; sync(); };
+  $('xpRoles').querySelectorAll('.xp-sugg .pill').forEach(b => b.onclick = () => { semName = b.dataset.k; semTouched = true; inp.value = semName; sync(); });
+  sync();
+}
+$('xpEase').addEventListener('input', e => { easeName = e.target.value; easeNamed = true; namedFor = curveKey(); renderOut(); });
+$('xpEase').addEventListener('change', e => { easeName = eName(); e.target.value = easeName; renderOut(); });
+function outFigma() {
+  const lines = ['Motion', 'Base', '•  Duration ($duration) — ' + durMs + ' ms', '•  Easing ($cubicBezier) — ' + eName() + ' (' + cv4(fit).join(', ') + ')'];
+  const k = semKey();
+  if (k) lines.push('', 'Semantic', '•  motion.' + k + ' — duration.' + durMs + ' + easing.' + eName() + (USE[k] ? ' · ' + USE[k].toLowerCase() : ''));
+  return lines.join('\n');
+}
+function outBase() {
+  return JSON.stringify({ motion: { duration: { [durMs]: { $type: 'duration', $value: durMs + 'ms' } }, easing: { [eName()]: { $type: 'cubicBezier', $value: cv4(fit) } } } }, null, 2);
+}
+function outSem() {
+  const k = semKey(), leaf = { duration: { $type: 'duration', $value: '{motion.duration.' + durMs + '}' }, easing: { $type: 'cubicBezier', $value: '{motion.easing.' + eName() + '}' } };
+  if (USE[k]) leaf.duration.$description = USE[k];
+  const motion = {}; let at = motion; const parts = k.split('.');
+  parts.forEach((p, i) => { at[p] = i === parts.length - 1 ? leaf : {}; at = at[p]; });
+  return JSON.stringify({ motion }, null, 2);
+}
+function outCss() {
+  const lines = [':root {', '  --motion-duration-' + durMs + ': ' + durMs + 'ms;', '  --motion-easing-' + eName() + ': ' + ez() + ';'];
+  const k = semKey().replace(/\./g, '-');
+  if (k) lines.push('', '  --motion-' + k + '-duration: var(--motion-duration-' + durMs + ');', '  --motion-' + k + '-easing: var(--motion-easing-' + eName() + ');');
+  lines.push('}'); return lines.join('\n');
+}
+const HOW = {
+  figma: 'Paste into your Figma motion doc, adding the lines to your existing lists.',
+  ts: 'Make two token sets in Tokens Studio, base and semantic. Paste each into its set’s JSON view, and keep both sets on so the semantic references resolve.',
+  css: 'Paste into your stylesheet. Semantic variables point at the base ones.'
+};
+function renderOut() {
+  const u = semKey() ? 1 : 0;
+  $('xpHow').textContent = HOW[fmt];
+  let btns;
+  if (fmt === 'ts') {
+    $('xpOut').textContent = '// base set\n' + outBase() + (u ? '\n\n// semantic set\n' + outSem() : '');
+    btns = [['Copy base set', outBase, 'base set'], ...(u ? [['Copy semantic set', outSem, 'semantic set']] : [])];
+  } else if (fmt === 'css') { $('xpOut').textContent = outCss(); btns = [['Copy CSS', outCss, 'CSS']]; }
+  else { $('xpOut').textContent = outFigma(); btns = [['Copy text', outFigma, 'Figma text']]; }
+  const box = $('xpActions'); box.innerHTML = '';
+  btns.forEach(([label, fn, what], i) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'pill' + (i === 0 ? ' export' : ''); b.textContent = label;
+    b.onclick = () => { copy(b, fn(), what); b.textContent = 'Copied'; setTimeout(() => { b.textContent = label; }, 1200); };
+    box.appendChild(b);
   });
 }
-$('save').onclick = () => {
-  const name = tokName(), ex = saved.findIndex(s => s.name === name && s.role === role), item = { name, role, c: fit.map(v => +f2(v)), d: durMs };
-  if (ex >= 0) saved[ex] = item; else saved.unshift(item);
-  persist(); renderSaved(); status('Saved ' + name);
-};
-renderSaved();
+document.querySelectorAll('.xp-tabs .pill').forEach(b => b.onclick = () => {
+  fmt = b.dataset.fmt; document.querySelectorAll('.xp-tabs .pill').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-selected', x === b); }); renderOut();
+});
+const xp = $('xp'); let xpReturn = null;
+function openXp() { xpReturn = document.activeElement; renderRoles(); renderOut(); xp.classList.add('on'); xp.setAttribute('aria-hidden', 'false'); $('xpX').focus(); window.mixpanel && window.mixpanel.track('Ease Lab Export Opened', { page: location.pathname }); }
+function closeXp() { xp.classList.remove('on'); xp.setAttribute('aria-hidden', 'true'); if (xpReturn) xpReturn.focus(); }
+$('exportBtn').onclick = openXp;
+$('xpX').onclick = closeXp;
+xp.addEventListener('click', e => { if (e.target === xp) closeXp(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && xp.classList.contains('on')) closeXp(); });
 
 const NEUTRAL_IN = { duration: 220, easing: 'cubic-bezier(0,0,0.2,1)' };
 const NEUTRAL_OUT = { duration: 160, easing: 'cubic-bezier(0.4,0,1,1)' };
@@ -583,8 +692,27 @@ const PAT = {
     show: (t, rev) => A($('heartBtn'), [{ opacity: 0, transform: 'scale(0.3)' }, { opacity: 1, transform: 'scale(1)' }], t, { direction: rev ? 'reverse' : 'normal' }),
     move: (t, back) => A($('heartBtn'), [{ transform: 'translateX(0)' }, { transform: 'translateX(-190px)' }], t, { direction: back ? 'reverse' : 'normal' }),
     emph: t => { A($('heartBtn'), [{ transform: 'scale(0.6)' }, { transform: 'scale(1)' }], t); A($('heart'), [{ transform: 'scale(0.4)' }, { transform: 'scale(1)' }], t, { delay: 40 }); }
+  },
+  carousel: {
+    persistent: true,
+    show: () => {}, emph: () => {},
+    move: (t, back) => A($('hero'), [{ transform: 'translateX(0)' }, { transform: 'translateX(calc(-100% - 24px))' }], t, { direction: back ? 'reverse' : 'normal' })
   }
 };
+PAT.reorder = PAT.list; PAT.snap = PAT.sheet; PAT.highlight = PAT.list; PAT.bump = PAT.toast;
+/* Preview patterns that suit each role: Move gets its own (reorder, carousel, sheet snap) and Emphasis its own pops. */
+const ROLE_PATS = {
+  enter: [['modal', 'Modal'], ['sheet', 'Sheet'], ['toast', 'Toast'], ['list', 'List']],
+  exit: [['modal', 'Modal'], ['sheet', 'Sheet'], ['toast', 'Toast'], ['list', 'List']],
+  move: [['reorder', 'Reorder'], ['carousel', 'Carousel'], ['snap', 'Sheet snap']],
+  emphasis: [['like', 'Like'], ['highlight', 'Highlight'], ['bump', 'Toast bump']]
+};
+function fillPats() {
+  const opts = ROLE_PATS[role], sel = $('patSel');
+  sel.innerHTML = opts.map(([v, l]) => '<option value="' + v + '">' + l + '</option>').join('');
+  if (!opts.some(o => o[0] === last)) last = opts[0][0];
+  sel.value = last;
+}
 const ROLE_NOTE = {
   enter: 'Preview: your curve brings it in. It leaves on a neutral default.',
   exit: 'Preview: it arrives on a neutral default. Your curve takes it out.',
@@ -592,7 +720,7 @@ const ROLE_NOTE = {
   emphasis: 'Preview: already on screen. Your curve plays a pop or nudge.'
 };
 function play(p) {
-  last = p; $('patSel').value = p; $('capPat').textContent = p + ' · ' + role;
+  last = p; $('patSel').value = p; $('capPat').textContent = ($('patSel').selectedOptions[0] ? $('patSel').selectedOptions[0].textContent.toLowerCase() : p) + ' · ' + role;
   timers.forEach(clearTimeout); timers = [];
   document.querySelectorAll('#phone *').forEach(el => el.getAnimations().forEach(a => a.cancel()));
   const P = PAT[p], c = cur(), hold = Math.max(700, durMs + 600);
@@ -623,7 +751,8 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && about.clas
 report();
 window.addEventListener('resize', draw);
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
-setTimeout(() => play('sheet'), 500);
+fillPats();
+setTimeout(() => play(last), 500);
 </script>
 <script>
 /* Eye tracker from sheps.design, originally from Bencho (MIT, bencho.dev/licence). */
@@ -722,7 +851,7 @@ var EyeTrackerMod=(()=>{var zt=(f,e)=>()=>(e||f((e={exports:{}}).exports,e),e.ex
   };
 })();
 
-shepsAbout({ link: document.getElementById("saLink"), dark: false, label: "About this tool", lines: ["Ease Lab is for designing motion curves by feel, then handing them off as exact values.", "Flick a ball to capture a motion, or drag the B\u00e9zier handles to shape it.", "Preview the curve as an enter, exit, move or emphasis on real UI: a modal, sheet, toast, list and like button.", "Save curves as motion tokens and copy them as [JSON], [CSS] or Framer Motion."] });
+shepsAbout({ link: document.getElementById("saLink"), dark: false, label: "About this tool", lines: ["Ease Lab is for designing motion curves by feel, then handing them off as exact values.", "Flick a ball to capture a motion, drag the B\u00e9zier handles, or type the four curve values in the sidebar.", "Preview the curve as an enter, exit, move or emphasis on real UI: a modal, sheet, toast, list and like button.", "Export turns your duration and curve into base tokens, suggests a semantic name, then gives you text for Figma, [JSON] for Tokens Studio, or [CSS]."] });
 </script>
 <script type="module">
 // Site load animation (reveal.js): content drops in with a melt as it loads or scrolls in, and melts out on internal links.
